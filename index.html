@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sổ Tuyến Shipper">
+  <title>Sổ Tuyến Shipper — Quản Lý Đơn & Đối Soát COD</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M14 22h24v20H14z' fill='%23f59e0b' rx='4'/%3E%3Cpath d='M38 28h10l6 8v6H38z' fill='%2338bdf8'/%3E%3Ccircle cx='22' cy='45' r='5' fill='%23fff'/%3E%3Ccircle cx='46' cy='45' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f172a;
+      --primary-accent: #2563eb;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #6ee7b7;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #93c5fd;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(92px + var(--safe-bottom));
+      position: relative;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Main container */
+    .main { padding: 12px 12px 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 8px;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .count-pill {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Pinned unpaid summary banner */
+    .unpaid-banner {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.22);
+    }
+    .unpaid-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .unpaid-banner-label { font-size: 13px; font-weight: 700; opacity: 0.92; }
+    .unpaid-banner-money { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .unpaid-banner-sub { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .stat-val.green { color: var(--green); }
+    .stat-val.red { color: var(--red); }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.amber { color: var(--amber); }
+
+    /* Filter chips bar */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Order card */
+    .order-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .order-card.urgent { border-color: #fca5a5; background: #fffafa; }
+    .order-card.due-soon { border-color: #93c5fd; background: #f8fbff; }
+    .order-card.done { border-color: #a7f3d0; }
+    .order-card.refused { border-color: #e2e8f0; opacity: 0.92; }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .order-code {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      word-break: break-all;
+    }
+    .order-cod {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .order-cod.unpaid { color: var(--red); }
+    .order-cod.paid { color: var(--green); }
+
+    .order-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .order-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .badge-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; border-color: var(--amber-border); }
+    .badge-green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .badge-gray { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    .warn-inline {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+      color: #991b1b;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 6px 0 8px;
+    }
+
+    /* Action buttons grid inside card */
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .card-actions.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12.5px; }
+    .btn-primary { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .btn-blue { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .btn-green { background: #059669; border-color: #059669; color: #ffffff; }
+    .btn-amber { background: #d97706; border-color: #d97706; color: #ffffff; }
+    .btn-red { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .btn-soft-blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+    .btn-soft-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .btn-soft-amber { background: var(--amber-bg); border-color: var(--amber-border); color: #b45309; }
+    .btn-soft-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .btn-full { width: 100%; }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: max(16px, calc(50% - 244px));
+      bottom: calc(76px + var(--safe-bottom));
+      z-index: 45;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      height: 52px;
+      padding: 0 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .fab:active { transform: scale(0.96); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 520px;
+      z-index: 50;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: var(--safe-bottom);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      padding: 10px 4px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+    .nav-item.active { color: #1d4ed8; }
+    .nav-icon { font-size: 19px; line-height: 1; }
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 24px);
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-close {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border-soft);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Form controls */
+    .field { margin-bottom: 12px; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .ocr-tag {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+
+    /* Option chips (never auto-save!) */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .hour-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .hour-chip {
+      min-height: 38px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hour-chip.selected {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .live-preview {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .live-preview.warn {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    /* QR Box */
+    .qr-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .qr-img {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .bank-fallback {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+
+    /* Reconciliation table */
+    .recon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border-soft);
+      font-size: 14px;
+    }
+    .recon-row:last-child { border-bottom: none; }
+    .recon-total {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .search-input {
+      margin-bottom: 10px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      padding: 6px 0;
+    }
+    .ocr-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-top: 6px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">📦 Sổ Tuyến Shipper</div>
+        <div class="topbar-sub" id="todayDateLabel">Đang tải ngày...</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" id="btnOpenRecon" type="button">📊 Chốt ca</button>
+        <button class="icon-btn" id="btnOpenSettings" type="button">⚙️ Cài đặt</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- TAB 1: HÔM NAY -->
+      <section class="tab-panel active" id="tab-today">
+        <div id="pinnedUnpaidContainer"></div>
+
+        <div class="stats-grid" id="todayStatsGrid"></div>
+
+        <input type="search" class="input search-input" id="searchToday" placeholder="🔍 Tìm mã đơn, SĐT, tên, địa chỉ...">
+
+        <div class="filter-row" id="todayFilters">
+          <button class="filter-chip active" data-filter="all" type="button">Tất cả</button>
+          <button class="filter-chip" data-filter="pending_ck" type="button">Chờ CK</button>
+          <button class="filter-chip" data-filter="delivering" type="button">Đang giao</button>
+          <button class="filter-chip" data-filter="rescheduled" type="button">Hẹn lại</button>
+          <button class="filter-chip" data-filter="paid" type="button">Đã thu</button>
+          <button class="filter-chip" data-filter="refused" type="button">Hoàn/Bom</button>
+        </div>
+
+        <div id="todayOrdersList"></div>
+      </section>
+
+      <!-- TAB 2: CHỜ THU & HẸN -->
+      <section class="tab-panel" id="tab-pending">
+        <div class="section-header">
+          <div class="section-title">💸 Chờ chuyển khoản <span class="count-pill" id="pendingCkCount">0</span></div>
+        </div>
+        <div id="pendingCkList"></div>
+
+        <div class="section-header" style="margin-top:18px;">
+          <div class="section-title">⏰ Khách hẹn lại (gần nhất trước) <span class="count-pill" id="rescheduledCount">0</span></div>
+        </div>
+        <div id="rescheduledList"></div>
+      </section>
+
+      <!-- TAB 3: SỔ KHÁCH -->
+      <section class="tab-panel" id="tab-customers">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input type="search" class="input" id="searchCustomers" placeholder="🔍 Tìm SĐT hoặc ghi chú khách...">
+          <button class="btn btn-primary" id="btnAddCustomerNote" type="button" style="white-space:nowrap;">+ Ghi chú</button>
+        </div>
+        <div id="customersList"></div>
+      </section>
+    </main>
+
+    <button class="fab" id="btnAddOrder" type="button">＋ Thêm đơn</button>
+
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button class="nav-item active" data-tab="today" type="button">
+        <span class="nav-icon">📋</span>
+        <span>Hôm nay</span>
+      </button>
+      <button class="nav-item" data-tab="pending" type="button">
+        <span class="nav-icon">⏳</span>
+        <span>Chờ thu & Hẹn</span>
+        <span class="nav-badge" id="navPendingBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-tab="customers" type="button">
+        <span class="nav-icon">📒</span>
+        <span>Sổ khách</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA ĐƠN -->
+  <div class="modal-backdrop" id="modalOrder">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="modalOrderTitle">Thêm đơn mới</div>
+        <button class="modal-close" data-close="modalOrder" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="orderId">
+
+        <div class="card" style="background:#f8fafc;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-soft-blue btn-sm" style="flex:1;cursor:pointer;">
+              📷 Chụp / Chọn ảnh vận đơn (OCR)
+              <input type="file" id="ocrFileInput" accept="image/*" capture="environment" style="display:none;">
+            </label>
+          </div>
+          <div class="ocr-status" id="ocrStatus" style="display:none;"></div>
+          <details id="ocrDetails" style="margin-top:6px;">
+            <summary>Xem chữ OCR thô / Dán văn bản vận đơn thủ công</summary>
+            <textarea class="textarea" id="ocrRawText" style="min-height:80px;margin-top:6px;" placeholder="Dán nội dung đơn hàng vào đây rồi bấm Tự điền..."></textarea>
+            <button class="btn btn-sm btn-soft-blue btn-full" id="btnParseManualText" type="button" style="margin-top:6px;">✨ Tự điền từ văn bản</button>
+          </details>
+        </div>
+
+        <div id="orderCustomerWarn" class="warn-inline" style="display:none;"></div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="orderCode">Mã vận đơn <span class="ocr-tag" id="tagCode" style="display:none;">OCR</span></label>
+            <input class="input" id="orderCode" placeholder="VD: SPXVN05...">
+          </div>
+          <div class="field">
+            <label class="field-label" for="orderCod">Tiền COD (đ) <span class="ocr-tag" id="tagCod" style="display:none;">OCR</span></label>
+            <input class="input" id="orderCod" inputmode="numeric" placeholder="VD: 250000">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="orderPhone">Số điện thoại <span class="ocr-tag" id="tagPhone" style="display:none;">OCR</span></label>
+            <input class="input" id="orderPhone" inputmode="tel" placeholder="09xxxxxxxx hoặc ****1234">
+          </div>
+          <div class="field">
+            <label class="field-label" for="orderName">Tên khách <span class="ocr-tag" id="tagName" style="display:none;">OCR</span></label>
+            <input class="input" id="orderName" placeholder="Tên người nhận">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="orderAddress">Địa chỉ giao <span class="ocr-tag" id="tagAddress" style="display:none;">OCR</span></label>
+          <input class="input" id="orderAddress" placeholder="Số nhà, ngõ, đường...">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="orderStatus">Trạng thái ban đầu</label>
+          <select class="select" id="orderStatus">
+            <option value="pending_ck">Đã gửi hàng — Chờ chuyển khoản</option>
+            <option value="delivering">Đang giao hàng</option>
+            <option value="paid_cash">Đã giao — Thu tiền mặt</option>
+            <option value="paid_ck">Đã giao — Đã nhận CK</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="orderNote">Ghi chú đơn (tùy chọn)</label>
+          <input class="input" id="orderNote" placeholder="VD: Để tủ bảo vệ, gửi cổng phụ...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-full" id="btnSaveOrder" type="button">💾 Lưu đơn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NHẮN & QR -->
+  <div class="modal-backdrop" id="modalQr">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">📲 Nhắn khách & VietQR</div>
+        <button class="modal-close" data-close="modalQr" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="qrOrderSummary" style="font-size:13.5px;font-weight:700;margin-bottom:10px;color:#334155;"></div>
+
+        <div class="card-actions" style="margin-bottom:12px;" id="qrDirectLinks"></div>
+
+        <div class="qr-box">
+          <img id="qrImage" class="qr-img" alt="Mã VietQR thanh toán" crossorigin="anonymous" style="display:none;">
+          <div id="qrFallbackCard" class="bank-fallback"></div>
+          <div class="card-actions cols-3">
+            <button class="btn btn-sm btn-soft-blue" id="btnCopyQrImg" type="button">🖼️ Copy ảnh QR</button>
+            <button class="btn btn-sm btn-soft-green" id="btnShareQr" type="button">📤 Chia sẻ QR + tin</button>
+            <button class="btn btn-sm" id="btnDownloadQr" type="button">⬇️ Tải ảnh QR</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="qrMessageText">Tin nhắn nhắc chuyển khoản (sửa được)</label>
+          <textarea class="textarea" id="qrMessageText" style="min-height:155px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-blue btn-full" id="btnCopyQrMsg" type="button">📋 Copy tin nhắn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XÁC NHẬN ĐÃ THU -->
+  <div class="modal-backdrop" id="modalPay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">✅ Xác nhận đã thu COD</div>
+        <button class="modal-close" data-close="modalPay" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="payOrderInfo" style="font-size:14px;font-weight:700;margin-bottom:12px;"></div>
+        <div class="field-label">Chọn hình thức đã nhận</div>
+        <div class="chip-group" id="payMethodChips">
+          <button class="chip" data-pay="paid_ck" type="button">🏦 Đã nhận Chuyển khoản</button>
+          <button class="chip" data-pay="paid_cash" type="button">💵 Đã thu Tiền mặt</button>
+        </div>
+        <div class="field">
+          <label class="field-label" for="payAmountInput">Số tiền thực thu (đ)</label>
+          <input class="input" id="payAmountInput" inputmode="numeric">
+        </div>
+        <div class="live-preview" id="payLivePreview">Chọn hình thức thu để xem trước...</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-green btn-full" id="btnConfirmPay" type="button">✅ Xác nhận đã nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HẸN LẠI -->
+  <div class="modal-backdrop" id="modalReschedule">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">⏰ Hẹn giao lại</div>
+        <button class="modal-close" data-close="modalReschedule" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="rescheduleOrderInfo" style="font-size:13.5px;font-weight:700;margin-bottom:10px;color:#334155;"></div>
+
+        <div class="field-label">Tí nữa (bấm nhiều lần để cộng dồn)</div>
+        <div class="chip-group">
+          <button class="chip" data-add-min="15" type="button">+15p</button>
+          <button class="chip" data-add-min="30" type="button">+30p</button>
+          <button class="chip" data-add-min="60" type="button">+1g</button>
+          <button class="chip" data-add-min="120" type="button">+2g</button>
+          <button class="chip" id="btnResetRescheduleNow" type="button" style="background:#fff1f2;color:#be123c;border-color:#fda4af;">Đặt lại</button>
+        </div>
+
+        <div class="field-label">Chọn ngày</div>
+        <div class="chip-group" id="rescheduleDayChips">
+          <button class="chip" data-day="today" type="button">Hôm nay</button>
+          <button class="chip" data-day="tomorrow" type="button">Ngày mai</button>
+          <button class="chip" data-day="tomorrow_any" type="button">Mai (chưa rõ giờ)</button>
+          <button class="chip" data-day="custom" type="button">Chọn ngày khác</button>
+        </div>
+        <div id="customDateWrap" style="display:none;margin-bottom:10px;">
+          <input type="date" class="input" id="rescheduleCustomDate">
+        </div>
+
+        <div class="field-label">Khung buổi</div>
+        <div class="chip-group" id="reschedulePeriodChips">
+          <button class="chip" data-period="09:00" type="button">🌅 Sáng (09:00)</button>
+          <button class="chip" data-period="12:00" type="button">☀️ Trưa (12:00)</button>
+          <button class="chip" data-period="15:00" type="button">🌤️ Chiều (15:00)</button>
+          <button class="chip" data-period="19:00" type="button">🌙 Tối (19:00)</button>
+        </div>
+
+        <div class="field-label">Chọn giờ cụ thể (07:00 – 22:00)</div>
+        <div class="hour-grid" id="rescheduleHourGrid"></div>
+
+        <div class="field" style="margin-top:10px;">
+          <label class="field-label" for="rescheduleNote">Ghi chú hẹn (tùy chọn)</label>
+          <input class="input" id="rescheduleNote" placeholder="VD: Gọi trước 10 phút, khách đi làm về...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="live-preview" id="rescheduleLivePreview">Hẹn lại: ...</div>
+        <button class="btn btn-blue btn-full" id="btnConfirmReschedule" type="button">💾 Lưu hẹn lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOÀN / KHÔNG ĐẶT -->
+  <div class="modal-backdrop" id="modalRefuse">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🚫 Hoàn đơn / Không đặt</div>
+        <button class="modal-close" data-close="modalRefuse" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="refuseOrderInfo" style="font-size:13.5px;font-weight:700;margin-bottom:10px;color:#334155;"></div>
+
+        <div class="field-label">Chọn lý do hoàn (bắt buộc)</div>
+        <div class="chip-group" id="refuseReasonChips">
+          <button class="chip" data-reason="Báo không đặt" type="button">Báo không đặt</button>
+          <button class="chip" data-reason="Sai hàng / không đúng mẫu" type="button">Sai hàng / không đúng mẫu</button>
+          <button class="chip" data-reason="Chưa có tiền / chê đắt" type="button">Chưa có tiền / chê đắt</button>
+          <button class="chip" data-reason="Không nghe máy / thuê bao" type="button">Không nghe máy / thuê bao</button>
+          <button class="chip" data-reason="Đi vắng / nhờ hoàn" type="button">Đi vắng / nhờ hoàn</button>
+          <button class="chip" data-reason="Hủy ngang / đổi ý" type="button">Hủy ngang / đổi ý</button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="refuseDetailNote">Chi tiết thêm (tùy chọn)</label>
+          <input class="input" id="refuseDetailNote" placeholder="VD: Gọi 3 cuộc không nghe, khách hẹn rồi bom...">
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="refuseSaveCustomer" checked>
+          <span>Lưu cảnh báo lý do này vào Sổ khách</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <div class="live-preview warn" id="refuseLivePreview">Chưa chọn lý do hoàn</div>
+        <button class="btn btn-red btn-full" id="btnConfirmRefuse" type="button">🚫 Lưu lý do</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GHI CHÚ SỔ KHÁCH -->
+  <div class="modal-backdrop" id="modalCustomer">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">📒 Lưu ghi chú / cảnh báo khách</div>
+        <button class="modal-close" data-close="modalCustomer" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label" for="custPhone">Số điện thoại khách</label>
+          <input class="input" id="custPhone" inputmode="tel" placeholder="09xxxxxxxx hoặc ****1234">
+        </div>
+        <div class="field">
+          <label class="field-label" for="custName">Tên khách (tùy chọn)</label>
+          <input class="input" id="custName" placeholder="Tên người nhận">
+        </div>
+        <div class="field">
+          <label class="field-label" for="custLevel">Mức độ</label>
+          <select class="select" id="custLevel">
+            <option value="danger">🚨 Cảnh báo đỏ (Bom / Báo không đặt / Nợ CK)</option>
+            <option value="warn">⚠️ Lưu ý (Hay hẹn lại / Khó gọi)</option>
+            <option value="ok">✅ Khách quen uy tín</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="custNote">Nội dung ghi chú</label>
+          <textarea class="textarea" id="custNote" style="min-height:84px;" placeholder="VD: Hay báo không đặt, gọi trước khi qua..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-full" id="btnSaveCustomer" type="button">💾 Lưu vào Sổ khách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐỐI SOÁT CUỐI CA & LỊCH SỬ -->
+  <div class="modal-backdrop" id="modalRecon">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">📊 Đối soát COD cuối ca</div>
+        <button class="modal-close" data-close="modalRecon" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="reconBody"></div>
+      <div class="modal-footer">
+        <div class="row-2">
+          <button class="btn btn-soft-blue" id="btnCopyRecon" type="button">📋 Copy báo cáo</button>
+          <button class="btn btn-primary" id="btnCloseShift" type="button">🏁 Chốt ca hôm nay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CÀI ĐẶT -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Cài đặt Shipper & VietQR</div>
+        <button class="modal-close" data-close="modalSettings" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="background:#eff6ff;border-color:#93c5fd;font-size:12.5px;color:#1e3a8a;margin-bottom:12px;">
+          🔒 Thông tin ngân hàng chỉ lưu trên điện thoại của bạn (<code>localStorage</code>), không gửi lên máy chủ.
+        </div>
+        <div class="field">
+          <label class="field-label" for="setBankCode">Ngân hàng nhận CK (VietQR)</label>
+          <select class="select" id="setBankCode">
+            <option value="">-- Chọn ngân hàng --</option>
+            <option value="MB">MB Bank (Quân Đội)</option>
+            <option value="VCB">Vietcombank</option>
+            <option value="TCB">Techcombank</option>
+            <option value="ACB">ACB</option>
+            <option value="BIDV">BIDV</option>
+            <option value="ICB">VietinBank</option>
+            <option value="VPB">VPBank</option>
+            <option value="TPB">TPBank</option>
+            <option value="VIB">VIB</option>
+            <option value="STB">Sacombank</option>
+            <option value="MSB">MSB</option>
+            <option value="OCB">OCB</option>
+            <option value="SHB">SHB</option>
+            <option value="AGB">Agribank</option>
+            <option value="HDB">HDBank</option>
+            <option value="LPB">LPBank</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="setAccountNo">Số tài khoản (không khoảng trắng)</label>
+          <input class="input" id="setAccountNo" inputmode="numeric" placeholder="Nhập số tài khoản của bạn">
+        </div>
+        <div class="field">
+          <label class="field-label" for="setAccountName">Tên chủ tài khoản (in hoa không dấu)</label>
+          <input class="input" id="setAccountName" placeholder="VD: NGUYEN VAN A">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="setCutoff">Giờ chốt CK hằng ngày</label>
+            <input class="input" id="setCutoff" type="time" value="22:00">
+          </div>
+          <div class="field">
+            <label class="field-label" for="setShipperName">Tên / Bưu cục</label>
+            <input class="input" id="setShipperName" placeholder="VD: SPX / J&T">
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top:10px;">
+          <div class="section-title">💾 Sao lưu & Khôi phục dữ liệu</div>
+        </div>
+        <div class="row-2">
+          <button class="btn btn-sm btn-soft-blue" id="btnExportJson" type="button">⬇️ Xuất JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆️ Nhập JSON
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none;">
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-full" id="btnSaveSettings" type="button">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'so_tuyen_shipper_v1';
+      const DEFAULT_STATE = {
+        settings: {
+          bankCode: '',
+          accountNo: '',
+          accountName: '',
+          cutoffTime: '22:00',
+          shipperName: ''
+        },
+        orders: [],
+        customers: {}, // keyed by normalized phone (or masked phone)
+        shiftHistory: []
+      };
+
+      const BANK_NAMES = {
+        MB: 'MB Bank', VCB: 'Vietcombank', TCB: 'Techcombank', ACB: 'ACB',
+        BIDV: 'BIDV', ICB: 'VietinBank', VPB: 'VPBank', TPB: 'TPBank',
+        VIB: 'VIB', STB: 'Sacombank', MSB: 'MSB', OCB: 'OCB',
+        SHB: 'SHB', AGB: 'Agribank', HDB: 'HDBank', LPB: 'LPBank'
+      };
+
+      const HOUR_SLOTS = [
+        '07:00', '07:30', '08:00', '08:30', '09:00', '09:30',
+        '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
+        '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
+        '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+        '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00'
+      ];
+
+      let state = loadState();
+      let currentTab = 'today';
+      let currentFilter = 'all';
+      let activeOrderId = null;
+
+      // Modal working states (never auto-saved on chip tap)
+      let payDraft = { method: 'paid_ck' };
+      let rescheduleDraft = { dayMode: 'today', dateKey: '', timeStr: '', anyTimeTomorrow: false };
+      let refuseDraft = { reason: '' };
+      let tesseractLoaded = false;
+
+      // ---------- Helpers ----------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            customers: parsed.customers && typeof parsed.customers === 'object' ? parsed.customers : {},
+            shiftHistory: Array.isArray(parsed.shiftHistory) ? parsed.shiftHistory : []
+          };
+        } catch (e) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Lỗi lưu dữ liệu bộ nhớ máy!');
+        }
+      }
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLocalDateKey(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysKey(dateKey, days) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        return getLocalDateKey(dt);
+      }
+
+      function formatDateVN(dateKey) {
+        if (!dateKey) return '';
+        const today = getLocalDateKey();
+        const tomorrow = addDaysKey(today, 1);
+        if (dateKey === today) return 'Hôm nay';
+        if (dateKey === tomorrow) return 'Ngày mai';
+        const [y, m, d] = dateKey.split('-');
+        return `${d}/${m}`;
+      }
+
+      function formatMoney(n) {
+        const num = Number(n) || 0;
+        return num.toLocaleString('vi-VN') + 'đ';
+      }
+
+      function parseMoney(str) {
+        if (typeof str === 'number') return Math.max(0, Math.round(str));
+        const s = String(str || '').trim().toLowerCase();
+        if (!s) return 0;
+        const kMatch = s.match(/^(\d+(?:[.,]\d+)?)\s*k$/);
+        if (kMatch) return Math.round(parseFloat(kMatch[1].replace(',', '.')) * 1000);
+        const digits = s.replace(/[^\d]/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+      }
+
+      function sanitizePhone(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return { clean: '', full: false, key: '' };
+        // Keep masked phone key if contains *
+        if (s.includes('*')) {
+          const maskedKey = s.replace(/[\s.\-]/g, '');
+          return { clean: maskedKey, full: false, key: maskedKey };
+        }
+        let digits = s.replace(/[^\d+]/g, '');
+        if (digits.startsWith('+84')) digits = '0' + digits.slice(3);
+        else if (digits.startsWith('84') && digits.length >= 10) digits = '0' + digits.slice(2);
+        digits = digits.replace(/[^\d]/g, '');
+        const full = digits.length >= 9 && digits.length <= 11;
+        return { clean: digits, full, key: digits };
+      }
+
+      function getCustomerRecord(phoneRaw) {
+        const { key } = sanitizePhone(phoneRaw);
+        if (!key) return null;
+        if (state.customers[key]) return state.customers[key];
+        // Also match last 4 digits if masked
+        const last4 = key.slice(-4);
+        if (last4.length === 4 && /^\d{4}$/.test(last4)) {
+          for (const k of Object.keys(state.customers)) {
+            if (k.endsWith(last4)) return state.customers[k];
+          }
+        }
+        return null;
+      }
+
+      function getCutoffStatus(order) {
+        const cutoff = state.settings.cutoffTime || '22:00';
+        const today = getLocalDateKey();
+        if (order.dateKey && order.dateKey < today) {
+          return { level: 'overdue', label: `Quá hạn ${cutoff} (từ ${formatDateVN(order.dateKey)})` };
+        }
+        const [ch, cm] = cutoff.split(':').map(Number);
+        const now = new Date();
+        const cutoffDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ch || 22, cm || 0, 0);
+        const diffMin = Math.round((cutoffDt.getTime() - now.getTime()) / 60000);
+        if (diffMin < 0) {
+          return { level: 'overdue', label: `Quá hạn ${cutoff}` };
+        }
+        if (diffMin <= 120) {
+          const h = Math.floor(diffMin / 60);
+          const m = diffMin % 60;
+          const leftTxt = h > 0 ? `${h}g${m ? m + 'p' : ''}` : `${m}p`;
+          return { level: 'soon', label: `Hạn CK ${cutoff} (còn ${leftTxt})` };
+        }
+        return { level: 'normal', label: `Hạn CK ${cutoff}` };
+      }
+
+      function getRescheduleTimestamp(order) {
+        if (!order.reschedule) return Number.MAX_SAFE_INTEGER;
+        if (order.reschedule.anyTimeTomorrow) {
+          const [y, m, d] = (order.reschedule.dateKey || addDaysKey(getLocalDateKey(), 1)).split('-').map(Number);
+          return new Date(y, m - 1, d, 23, 59, 0).getTime();
+        }
+        const dk = order.reschedule.dateKey || getLocalDateKey();
+        const [y, m, d] = dk.split('-').map(Number);
+        const [hh, mm] = (order.reschedule.timeStr || '23:59').split(':').map(Number);
+        return new Date(y, m - 1, d, hh || 0, mm || 0, 0).getTime();
+      }
+
+      function isRescheduleDueSoon(order) {
+        if (order.status !== 'rescheduled' || !order.reschedule || order.reschedule.anyTimeTomorrow) return false;
+        const ts = getRescheduleTimestamp(order);
+        const diffMin = (ts - Date.now()) / 60000;
+        return diffMin <= 30;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      // ---------- Label OCR & Text Parser ----------
+      function parseShippingLabelText(rawText) {
+        const text = String(rawText || '').replace(/\r/g, '\n');
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+        const result = { code: '', phone: '', cod: '', name: '', address: '' };
+
+        // 1. Tracking code (SPX, J&T, GHTK, VNPost, GHN, etc.)
+        const codeMatch = text.match(/\b((?:SPXVN|SPX|VN|GHN|GHTK|JT|8\d{2}|S\d{6})[A-Z0-9]{6,18})\b/i)
+          || text.match(/(?:Mã\s*(?:đơn|vận\s*đơn)|MVD|Order\s*ID)\s*[:#\-]?\s*([A-Z0-9\-]{8,22})/i);
+        if (codeMatch) result.code = codeMatch[1].toUpperCase();
+
+        // 2. Phone (full VN phone or masked ****1234)
+        const fullPhone = text.match(/(?:\+?84|0)[\s.\-]?(?:3|5|7|8|9)(?:[\s.\-]?\d){8}\b/);
+        const maskedPhone = text.match(/(?:\*{3,6}|x{3,6})[\s.\-]?\d{3,4}\b/i)
+          || text.match(/\b0\d{2,3}[\s.\-]?\*{3,5}[\s.\-]?\d{2,4}\b/);
+        if (fullPhone) {
+          result.phone = sanitizePhone(fullPhone[0]).clean;
+        } else if (maskedPhone) {
+          result.phone = maskedPhone[0].replace(/\s+/g, '');
+        }
+
+        // 3. COD amount
+        const codMatch = text.match(/(?:COD|Thu\s*hộ|Tiền\s*thu\s*người\s*nhận|Thanh\s*toán)\s*[:\-]?\s*([\d.,]{3,12})\s*(?:đ|d|vnd|vnđ|k)?/i)
+          || text.match(/\b(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|d|vnd|vnđ)\b/i);
+        if (codMatch) {
+          const val = parseMoney(codMatch[1]);
+          if (val >= 1000 && val <= 100000000) result.cod = String(val);
+        }
+
+        // 4. Customer name & address heuristics
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (!result.name && /(?:Người\s*nhận|Đến|To|Khách\s*hàng)\s*[:\-]?\s*(.+)/i.test(line)) {
+            const m = line.match(/(?:Người\s*nhận|Đến|To|Khách\s*hàng)\s*[:\-]?\s*(.+)/i);
+            const candidate = (m[1] || '').replace(/(?:\+?84|0)\d[\d\s.\-]{7,}/g, '').trim();
+            if (candidate.length >= 2 && candidate.length <= 50) result.name = candidate;
+            else if (lines[i + 1] && lines[i + 1].length <= 45) result.name = lines[i + 1];
+          }
+          if (!result.address && /(?:Địa\s*chỉ|Đ\/C|Address|Phường|Quận|Huyện|Xã|Thôn|Ngõ|Đường)/i.test(line)) {
+            const addr = line.replace(/^(?:Địa\s*chỉ|Đ\/C|Address)\s*[:\-]?\s*/i, '').trim();
+            if (addr.length >= 8) result.address = addr;
+          }
+        }
+        return result;
+      }
+
+      function applyParsedToOrderForm(parsed) {
+        const fields = [
+          { id: 'orderCode', tag: 'tagCode', val: parsed.code },
+          { id: 'orderPhone', tag: 'tagPhone', val: parsed.phone },
+          { id: 'orderCod', tag: 'tagCod', val: parsed.cod },
+          { id: 'orderName', tag: 'tagName', val: parsed.name },
+          { id: 'orderAddress', tag: 'tagAddress', val: parsed.address }
+        ];
+        let filledCount = 0;
+        fields.forEach(f => {
+          const input = document.getElementById(f.id);
+          const tag = document.getElementById(f.tag);
+          // Never overwrite fields user already typed manually
+          if (f.val && !input.value.trim() && input.dataset.manual !== '1') {
+            input.value = f.val;
+            tag.style.display = 'inline-block';
+            filledCount++;
+          }
+        });
+        checkOrderFormCustomerWarning();
+        return filledCount;
+      }
+
+      function preprocessImageForOcr(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const maxDim = 1500;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            // Grayscale + contrast boost
+            const contrast = 1.35;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const v = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+              d[i] = d[i + 1] = d[i + 2] = v;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas);
+          };
+          img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+          img.src = url;
+        });
+      }
+
+      function loadTesseract() {
+        if (tesseractLoaded && window.Tesseract) return Promise.resolve(window.Tesseract);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = () => { tesseractLoaded = true; resolve(window.Tesseract); };
+          s.onerror = () => reject(new Error('Không tải được OCR (cần có mạng)'));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function handleOcrFile(file) {
+        if (!file) return;
+        const statusEl = document.getElementById('ocrStatus');
+        statusEl.style.display = 'block';
+        statusEl.textContent = '⏳ Đang xử lý ảnh vận đơn...';
+        try {
+          const canvas = await preprocessImageForOcr(file);
+          statusEl.textContent = '⏳ Đang tải bộ đọc OCR (vie+eng)...';
+          const Tesseract = await loadTesseract();
+          statusEl.textContent = '🔍 Đang đọc chữ trên vận đơn...';
+          const { data } = await Tesseract.recognize(canvas, 'vie+eng', {
+            logger: m => {
+              if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                statusEl.textContent = `🔍 Đang đọc vận đơn... ${Math.round(m.progress * 100)}%`;
+              }
+            }
+          });
+          const raw = (data && data.text) ? data.text.trim() : '';
+          document.getElementById('ocrRawText').value = raw;
+          const parsed = parseShippingLabelText(raw);
+          const count = applyParsedToOrderForm(parsed);
+          statusEl.textContent = count > 0
+            ? `✅ Đã tự điền ${count} mục từ ảnh (không ghi đè ô đã nhập).`
+            : '⚠️ Chưa tách được mục tự động — mở "Xem chữ OCR thô" để kiểm tra.';
+        } catch (err) {
+          statusEl.textContent = '❌ ' + (err.message || 'Lỗi đọc ảnh OCR. Bạn có thể dán chữ thủ công bên dưới.');
+          document.getElementById('ocrDetails').open = true;
+        }
+      }
+
+      function checkOrderFormCustomerWarning() {
+        const phoneVal = document.getElementById('orderPhone').value;
+        const rec = getCustomerRecord(phoneVal);
+        const warnEl = document.getElementById('orderCustomerWarn');
+        if (rec && (rec.level === 'danger' || rec.level === 'warn')) {
+          warnEl.style.display = 'block';
+          warnEl.innerHTML = `${rec.level === 'danger' ? '🚨 CẢNH BÁO KHÁCH:' : '⚠️ LƯU Ý KHÁCH:'} ${escHtml(rec.note || 'Có lịch sử lưu ý')}`;
+        } else {
+          warnEl.style.display = 'none';
+          warnEl.textContent = '';
+        }
+      }
+
+      // ---------- VietQR & Message ----------
+      function buildVietQrUrl(order) {
+        const { bankCode, accountNo, accountName } = state.settings;
+        if (!bankCode || !accountNo) return '';
+        const cleanAcc = accountNo.replace(/\s+/g, '');
+        const ref = (order.code || 'COD').replace(/[^A-Za-z0-9]/g, '').slice(0, 24) || 'COD';
+        const params = new URLSearchParams();
+        if (order.cod > 0) params.set('amount', String(order.cod));
+        params.set('addInfo', ref);
+        if (accountName) params.set('accountName', accountName.trim());
+        return `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(cleanAcc)}-compact2.png?${params.toString()}`;
+      }
+
+      function buildPaymentMessage(order) {
+        const s = state.settings;
+        const bankLabel = BANK_NAMES[s.bankCode] || s.bankCode || '[Chưa cài ngân hàng]';
+        const accNo = (s.accountNo || '[Chưa cài STK]').replace(/\s+/g, '');
+        const accName = s.accountName || '[Chưa cài tên TK]';
+        const cutoff = s.cutoffTime || '22:00';
+        const greeting = order.name ? `Chào anh/chị ${order.name},` : 'Chào anh/chị,';
+        const ref = (order.code || 'COD').replace(/[^A-Za-z0-9]/g, '').slice(0, 24) || 'COD';
+        return [
+          `${greeting} em là shipper vừa giao đơn ${order.code || '(đơn hàng)'}.`,
+          `• Tiền COD: ${formatMoney(order.cod)}`,
+          `• Ngân hàng: ${bankLabel}`,
+          `• Số TK: ${accNo}`,
+          `• Chủ TK: ${accName}`,
+          `• Nội dung CK: ${ref}`,
+          `Anh/chị chuyển khoản giúp em trước ${cutoff} hôm nay để em kịp nộp bưu cục nhé. CK xong anh/chị chụp màn hình gửi lại giúp em ạ. Em cảm ơn!`
+        ].join('\n');
+      }
+
+      function openQrModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        activeOrderId = orderId;
+
+        document.getElementById('qrOrderSummary').textContent =
+          `${order.code || 'Đơn hàng'} • ${order.name || 'Khách hàng'} • COD ${formatMoney(order.cod)}`;
+
+        // Direct native tel: and Zalo links (no preventDefault when full phone!)
+        const p = sanitizePhone(order.phone);
+        const linksEl = document.getElementById('qrDirectLinks');
+        if (p.full) {
+          linksEl.innerHTML = `
+            <a class="btn btn-green" href="tel:${escHtml(p.clean)}" target="_top">📞 Gọi ${escHtml(p.clean)}</a>
+            <a class="btn btn-blue" href="https://zalo.me/${escHtml(p.clean)}" target="_blank" rel="noopener noreferrer">💬 Mở Zalo</a>
+          `;
+        } else {
+          linksEl.innerHTML = `
+            <button class="btn btn-soft-amber btn-full" type="button" id="btnPromptEditPhone" style="grid-column:span 2;">
+              ⚠️ SĐT đang bị ẩn (${escHtml(order.phone || 'trống')}) — Bấm để nhập SĐT đầy đủ
+            </button>
+          `;
+          document.getElementById('btnPromptEditPhone').addEventListener('click', () => {
+            closeModal('modalQr');
+            openOrderModal(order.id, true);
+          });
+        }
+
+        const qrUrl = buildVietQrUrl(order);
+        const imgEl = document.getElementById('qrImage');
+        const fbEl = document.getElementById('qrFallbackCard');
+        const s = state.settings;
+        const bankLabel = BANK_NAMES[s.bankCode] || s.bankCode || 'Chưa cài ngân hàng';
+        const accNo = (s.accountNo || '').replace(/\s+/g, '');
+
+        fbEl.innerHTML = `
+          <div><strong>Ngân hàng:</strong> ${escHtml(bankLabel)}</div>
+          <div><strong>Số TK:</strong> ${escHtml(accNo || 'Chưa thiết lập (vào Cài đặt)')}</div>
+          <div><strong>Chủ TK:</strong> ${escHtml(s.accountName || '—')}</div>
+          <div><strong>Số tiền:</strong> <span style="color:#dc2626;font-weight:800;">${formatMoney(order.cod)}</span></div>
+          ${accNo ? `<button class="btn btn-sm btn-soft-blue btn-full" type="button" id="btnCopyAccNo" style="margin-top:8px;">📋 Copy STK: ${escHtml(accNo)}</button>`
+            : `<button class="btn btn-sm btn-amber btn-full" type="button" id="btnGoSettingsFromQr" style="margin-top:8px;">⚙️ Cài đặt tài khoản ngân hàng ngay</button>`}
+        `;
+        if (accNo) {
+          document.getElementById('btnCopyAccNo').addEventListener('click', () => copyText(accNo, 'Đã copy số tài khoản!'));
+        } else {
+          document.getElementById('btnGoSettingsFromQr').addEventListener('click', () => {
+            closeModal('modalQr');
+            openSettingsModal();
+          });
+        }
+
+        if (qrUrl) {
+          imgEl.style.display = 'block';
+          imgEl.src = qrUrl;
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            showToast('Đang ngoại tuyến — dùng thẻ STK bên dưới');
+          };
+        } else {
+          imgEl.style.display = 'none';
+          imgEl.removeAttribute('src');
+        }
+
+        document.getElementById('qrMessageText').value = buildPaymentMessage(order);
+        openModal('modalQr');
+      }
+
+      async function fetchQrBlob(order) {
+        const url = buildVietQrUrl(order);
+        if (!url) throw new Error('Chưa cài đặt ngân hàng trong Cài đặt');
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('Không tải được ảnh VietQR');
+        return await res.blob();
+      }
+
+      async function copyText(text, successMsg = 'Đã sao chép!') {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return true;
+          }
+        } catch (e) {}
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+        return true;
+      }
+
+      // ---------- Render Functions ----------
+      function renderAll() {
+        const today = getLocalDateKey();
+        const now = new Date();
+        const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        document.getElementById('todayDateLabel').textContent =
+          `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} • Hạn CK ${state.settings.cutoffTime || '22:00'}`;
+
+        renderTodayTab(today);
+        renderPendingTab();
+        renderCustomersTab();
+        updateNavBadges();
+      }
+
+      function updateNavBadges() {
+        const count = state.orders.filter(o => o.status === 'pending_ck' || o.status === 'rescheduled').length;
+        const badge = document.getElementById('navPendingBadge');
+        if (count > 0) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = count > 99 ? '99+' : String(count);
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      function renderOrderCard(order, options = {}) {
+        const cust = getCustomerRecord(order.phone);
+        const p = sanitizePhone(order.phone);
+        let cardClass = 'order-card';
+        if (order.status === 'pending_ck') cardClass += ' urgent';
+        else if (order.status === 'rescheduled' && isRescheduleDueSoon(order)) cardClass += ' due-soon';
+        else if (order.status === 'paid_cash' || order.status === 'paid_ck') cardClass += ' done';
+        else if (order.status === 'refused') cardClass += ' refused';
+
+        const badges = [];
+        if (order.status === 'pending_ck') {
+          const cs = getCutoffStatus(order);
+          const bClass = cs.level === 'overdue' ? 'badge-red' : (cs.level === 'soon' ? 'badge-amber' : 'badge-red');
+          badges.push(`<span class="badge ${bClass}">💸 ${escHtml(cs.label)}</span>`);
+        } else if (order.status === 'delivering') {
+          badges.push(`<span class="badge badge-gray">🚚 Đang giao</span>`);
+        } else if (order.status === 'paid_cash') {
+          badges.push(`<span class="badge badge-green">💵 Đã thu tiền mặt</span>`);
+        } else if (order.status === 'paid_ck') {
+          badges.push(`<span class="badge badge-green">🏦 Đã nhận CK</span>`);
+        } else if (order.status === 'rescheduled') {
+          const r = order.reschedule || {};
+          const when = r.anyTimeTomorrow
+            ? `${formatDateVN(r.dateKey)} (chưa rõ giờ)`
+            : `${formatDateVN(r.dateKey)} ${r.timeStr || ''}`;
+          const dueSoon = isRescheduleDueSoon(order);
+          badges.push(`<span class="badge ${dueSoon ? 'badge-red' : 'badge-blue'}">⏰ Hẹn ${escHtml(when)}${dueSoon ? ' • SẮP ĐẾN GIỜ' : ''}</span>`);
+          if (order.rescheduleCount > 1) {
+            badges.push(`<span class="badge badge-amber">Hẹn lần ${order.rescheduleCount}</span>`);
+          }
+        } else if (order.status === 'refused') {
+          badges.push(`<span class="badge badge-red">🚫 Hoàn: ${escHtml(order.refuseReason || 'Không đặt')}</span>`);
+        }
+
+        const codClass = order.status === 'pending_ck' ? 'unpaid' : ((order.status === 'paid_cash' || order.status === 'paid_ck') ? 'paid' : '');
+
+        const warnHtml = (cust && (cust.level === 'danger' || cust.level === 'warn'))
+          ? `<div class="warn-inline">${cust.level === 'danger' ? '🚨' : '⚠️'} Sổ khách: ${escHtml(cust.note)}</div>`
+          : '';
+
+        const callLinkHtml = p.full
+          ? `<a class="btn btn-sm btn-soft-green" href="tel:${escHtml(p.clean)}" target="_top">📞 Gọi</a>`
+          : `<button class="btn btn-sm btn-soft-amber" data-action="edit" data-id="${order.id}" type="button">✏️ Nhập SĐT</button>`;
+
+        let actionsHtml = '';
+        if (order.status === 'pending_ck') {
+          actionsHtml = `
+            <div class="card-actions">
+              <button class="btn btn-blue" data-action="qr" data-id="${order.id}" type="button">📲 Nhắn & QR</button>
+              <button class="btn btn-green" data-action="pay" data-id="${order.id}" type="button">✅ Đã thu</button>
+              ${callLinkHtml}
+              <button class="btn btn-sm" data-action="edit" data-id="${order.id}" type="button">✏️ Sửa đơn</button>
+            </div>
+          `;
+        } else if (order.status === 'delivering' || order.status === 'rescheduled') {
+          actionsHtml = `
+            <div class="card-actions">
+              <button class="btn btn-green" data-action="pay" data-id="${order.id}" type="button">✅ Đã thu</button>
+              <button class="btn btn-soft-amber" data-action="drop_ck" data-id="${order.id}" type="button">📦 Gửi hàng/Chờ CK</button>
+              <button class="btn btn-sm btn-soft-blue" data-action="reschedule" data-id="${order.id}" type="button">⏰ Hẹn lại</button>
+              <button class="btn btn-sm btn-soft-red" data-action="refuse" data-id="${order.id}" type="button">🚫 Hoàn / Bom</button>
+            </div>
+            <div class="card-actions" style="margin-top:6px;">
+              ${callLinkHtml}
+              <button class="btn btn-sm" data-action="qr" data-id="${order.id}" type="button">📲 Nhắn & QR</button>
+            </div>
+          `;
+        } else {
+          actionsHtml = `
+            <div class="card-actions">
+              ${callLinkHtml}
+              <button class="btn btn-sm" data-action="edit" data-id="${order.id}" type="button">✏️ Sửa / Đổi TT</button>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="${cardClass}">
+            <div class="order-top">
+              <div class="order-code">${escHtml(order.code || 'Không mã')}</div>
+              <div class="order-cod ${codClass}">${formatMoney(order.cod)}</div>
+            </div>
+            <div class="order-name">${escHtml(order.name || 'Khách hàng')}${order.phone ? ` • ${escHtml(order.phone)}` : ''}</div>
+            ${order.address ? `<div class="order-meta">📍 ${escHtml(order.address)}</div>` : ''}
+            ${order.note ? `<div class="order-meta">📝 ${escHtml(order.note)}</div>` : ''}
+            ${order.refuseNote ? `<div class="order-meta" style="color:#991b1b;">🚫 ${escHtml(order.refuseNote)}</div>` : ''}
+            ${warnHtml}
+            <div class="badges">${badges.join('')}</div>
+            ${actionsHtml}
+          </article>
+        `;
+      }
+
+      function renderTodayTab(today) {
+        // Unpaid CK orders ALWAYS carry over across midnight
+        const unpaidOrders = state.orders
+          .filter(o => o.status === 'pending_ck')
+          .sort((a, b) => (a.dateKey || '').localeCompare(b.dateKey || '') || a.createdAt - b.createdAt);
+
+        const unpaidTotal = unpaidOrders.reduce((s, o) => s + (o.cod || 0), 0);
+        const pinnedEl = document.getElementById('pinnedUnpaidContainer');
+
+        if (unpaidOrders.length > 0) {
+          const carryOverCount = unpaidOrders.filter(o => o.dateKey && o.dateKey < today).length;
+          pinnedEl.innerHTML = `
+            <div class="unpaid-banner">
+              <div class="unpaid-banner-top">
+                <div class="unpaid-banner-label">🚨 CHỜ CHUYỂN KHOẢN (${unpaidOrders.length} đơn)</div>
+                <div class="unpaid-banner-money">${formatMoney(unpaidTotal)}</div>
+              </div>
+              <div class="unpaid-banner-sub">
+                Ghim đầu trang cho đến khi thu xong${carryOverCount > 0 ? ` • Có ${carryOverCount} đơn tồn từ ngày cũ!` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          pinnedEl.innerHTML = '';
+        }
+
+        // Relevant orders for Today view: created today OR still unpaid CK OR rescheduled
+        const todayScope = state.orders.filter(o =>
+          o.dateKey === today || o.status === 'pending_ck' || o.status === 'rescheduled'
+        );
+
+        const paidCash = todayScope.filter(o => o.status === 'paid_cash').reduce((s, o) => s + (o.cod || 0), 0);
+        const paidCk = todayScope.filter(o => o.status === 'paid_ck').reduce((s, o) => s + (o.cod || 0), 0);
+        const doneCount = todayScope.filter(o => o.status === 'paid_cash' || o.status === 'paid_ck').length;
+
+        document.getElementById('todayStatsGrid').innerHTML = `
+          <div class="stat-box">
+            <div class="stat-val">${doneCount}/${todayScope.length}</div>
+            <div class="stat-lbl">Đã giao</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val green">${formatMoney(paidCash + paidCk)}</div>
+            <div class="stat-lbl">Đã thu COD</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val red">${formatMoney(unpaidTotal)}</div>
+            <div class="stat-lbl">Chờ CK (${unpaidOrders.length})</div>
+          </div>
+        `;
+
+        const q = (document.getElementById('searchToday').value || '').trim().toLowerCase();
+        let list = todayScope.filter(o => {
+          if (currentFilter === 'pending_ck' && o.status !== 'pending_ck') return false;
+          if (currentFilter === 'delivering' && o.status !== 'delivering') return false;
+          if (currentFilter === 'rescheduled' && o.status !== 'rescheduled') return false;
+          if (currentFilter === 'paid' && o.status !== 'paid_cash' && o.status !== 'paid_ck') return false;
+          if (currentFilter === 'refused' && o.status !== 'refused') return false;
+          if (q) {
+            const hay = `${o.code} ${o.phone} ${o.name} ${o.address} ${o.note}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Sort: unpaid CK pinned at top, then due-soon rescheduled, then delivering, then rest
+        const rank = o => {
+          if (o.status === 'pending_ck') return 0;
+          if (o.status === 'rescheduled') return 1;
+          if (o.status === 'delivering') return 2;
+          if (o.status === 'paid_cash' || o.status === 'paid_ck') return 3;
+          return 4;
+        };
+        list.sort((a, b) => {
+          const ra = rank(a), rb = rank(b);
+          if (ra !== rb) return ra - rb;
+          if (ra === 1) return getRescheduleTimestamp(a) - getRescheduleTimestamp(b);
+          return b.createdAt - a.createdAt;
+        });
+
+        const container = document.getElementById('todayOrdersList');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">Chưa có đơn nào phù hợp.<br>Bấm <strong>＋ Thêm đơn</strong> để chụp vận đơn hoặc nhập nhanh.</div>`;
+        } else {
+          container.innerHTML = list.map(o => renderOrderCard(o)).join('');
+        }
+      }
+
+      function renderPendingTab() {
+        const unpaid = state.orders
+          .filter(o => o.status === 'pending_ck')
+          .sort((a, b) => (a.dateKey || '').localeCompare(b.dateKey || '') || a.createdAt - b.createdAt);
+        document.getElementById('pendingCkCount').textContent = String(unpaid.length);
+        document.getElementById('pendingCkList').innerHTML = unpaid.length
+          ? unpaid.map(o => renderOrderCard(o)).join('')
+          : `<div class="empty-state">Không có đơn chờ chuyển khoản 🎉</div>`;
+
+        const resched = state.orders
+          .filter(o => o.status === 'rescheduled')
+          .sort((a, b) => getRescheduleTimestamp(a) - getRescheduleTimestamp(b));
+        document.getElementById('rescheduledCount').textContent = String(resched.length);
+        document.getElementById('rescheduledList').innerHTML = resched.length
+          ? resched.map(o => renderOrderCard(o)).join('')
+          : `<div class="empty-state">Không có khách hẹn lại.</div>`;
+      }
+
+      function renderCustomersTab() {
+        const q = (document.getElementById('searchCustomers').value || '').trim().toLowerCase();
+        const entries = Object.entries(state.customers)
+          .filter(([phone, rec]) => {
+            if (!q) return true;
+            return `${phone} ${rec.name || ''} ${rec.note || ''}`.toLowerCase().includes(q);
+          })
+          .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+        const el = document.getElementById('customersList');
+        if (entries.length === 0) {
+          el.innerHTML = `<div class="empty-state">Sổ khách đang trống.<br>Các khách bom hàng, báo không đặt hoặc bạn tự ghi chú sẽ hiện ở đây để cảnh báo sớm.</div>`;
+          return;
+        }
+        el.innerHTML = entries.map(([phone, rec]) => {
+          const p = sanitizePhone(phone);
+          const badge = rec.level === 'danger'
+            ? '<span class="badge badge-red">🚨 Cảnh báo đỏ</span>'
+            : (rec.level === 'warn' ? '<span class="badge badge-amber">⚠️ Lưu ý</span>' : '<span class="badge badge-green">✅ Khách quen</span>');
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                <div style="font-weight:800;font-size:15px;">${escHtml(phone)} ${rec.name ? `• ${escHtml(rec.name)}` : ''}</div>
+                ${badge}
+              </div>
+              <div style="font-size:13.5px;color:#334155;margin-bottom:10px;">${escHtml(rec.note || '')}</div>
+              <div class="card-actions">
+                ${p.full ? `<a class="btn btn-sm btn-soft-green" href="tel:${escHtml(p.clean)}" target="_top">📞 Gọi</a>` : '<span></span>'}
+                <button class="btn btn-sm btn-soft-red" data-del-customer="${escHtml(phone)}" type="button">🗑️ Xóa ghi chú</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- Order Modal ----------
+      function openOrderModal(orderId = null, focusPhone = false) {
+        const isEdit = Boolean(orderId);
+        const order = isEdit ? state.orders.find(o => o.id === orderId) : null;
+        document.getElementById('modalOrderTitle').textContent = isEdit ? 'Sửa thông tin đơn' : 'Thêm đơn mới';
+        document.getElementById('orderId').value = order ? order.id : '';
+        document.getElementById('orderCode').value = order ? (order.code || '') : '';
+        document.getElementById('orderCod').value = order ? String(order.cod || '') : '';
+        document.getElementById('orderPhone').value = order ? (order.phone || '') : '';
+        document.getElementById('orderName').value = order ? (order.name || '') : '';
+        document.getElementById('orderAddress').value = order ? (order.address || '') : '';
+        document.getElementById('orderStatus').value = order ? (order.status === 'rescheduled' || order.status === 'refused' ? 'delivering' : order.status) : 'pending_ck';
+        document.getElementById('orderNote').value = order ? (order.note || '') : '';
+
+        ['orderCode', 'orderCod', 'orderPhone', 'orderName', 'orderAddress'].forEach(id => {
+          document.getElementById(id).dataset.manual = isEdit ? '1' : '0';
+        });
+        ['tagCode', 'tagCod', 'tagPhone', 'tagName', 'tagAddress'].forEach(id => {
+          document.getElementById(id).style.display = 'none';
+        });
+        document.getElementById('ocrStatus').style.display = 'none';
+        document.getElementById('ocrRawText').value = '';
+        document.getElementById('ocrFileInput').value = '';
+        document.getElementById('ocrDetails').open = false;
+
+        checkOrderFormCustomerWarning();
+        openModal('modalOrder');
+        if (focusPhone) setTimeout(() => document.getElementById('orderPhone').focus(), 120);
+      }
+
+      function saveOrderFromModal() {
+        const id = document.getElementById('orderId').value;
+        const code = document.getElementById('orderCode').value.trim();
+        const cod = parseMoney(document.getElementById('orderCod').value);
+        const phone = document.getElementById('orderPhone').value.trim();
+        const name = document.getElementById('orderName').value.trim();
+        const address = document.getElementById('orderAddress').value.trim();
+        const status = document.getElementById('orderStatus').value;
+        const note = document.getElementById('orderNote').value.trim();
+
+        if (!code && !phone && !name) {
+          showToast('Nhập ít nhất mã đơn, SĐT hoặc tên khách!');
+          return;
+        }
+
+        if (id) {
+          const idx = state.orders.findIndex(o => o.id === id);
+          if (idx !== -1) {
+            state.orders[idx] = Object.assign({}, state.orders[idx], {
+              code, cod, phone, name, address, status, note, updatedAt: Date.now()
+            });
+          }
+          showToast('Đã cập nhật đơn!');
+        } else {
+          state.orders.unshift({
+            id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            dateKey: getLocalDateKey(),
+            code: code || ('DON-' + String(Date.now()).slice(-4)),
+            cod,
+            phone,
+            name,
+            address,
+            status,
+            note,
+            rescheduleCount: 0,
+            reschedule: null,
+            refuseReason: '',
+            refuseNote: '',
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          showToast('Đã thêm đơn mới!');
+        }
+        saveState();
+        closeModal('modalOrder');
+        renderAll();
+      }
+
+      // ---------- Pay Modal (Explicit confirm) ----------
+      function openPayModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        activeOrderId = orderId;
+        payDraft.method = order.status === 'pending_ck' ? 'paid_ck' : 'paid_cash';
+        document.getElementById('payOrderInfo').textContent =
+          `${order.code} • ${order.name || 'Khách hàng'} • COD ${formatMoney(order.cod)}`;
+        document.getElementById('payAmountInput').value = String(order.cod || 0);
+        updatePayPreview();
+        openModal('modalPay');
+      }
+
+      function updatePayPreview() {
+        document.querySelectorAll('#payMethodChips .chip').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.pay === payDraft.method);
+        });
+        const amt = parseMoney(document.getElementById('payAmountInput').value);
+        const label = payDraft.method === 'paid_ck' ? 'Chuyển khoản' : 'Tiền mặt';
+        document.getElementById('payLivePreview').textContent = `Sẽ xác nhận: Đã nhận ${formatMoney(amt)} (${label})`;
+      }
+
+      function commitPay() {
+        const order = state.orders.find(o => o.id === activeOrderId);
+        if (!order) return;
+        order.cod = parseMoney(document.getElementById('payAmountInput').value);
+        order.status = payDraft.method;
+        order.paidAt = Date.now();
+        order.updatedAt = Date.now();
+        saveState();
+        closeModal('modalPay');
+        showToast('Đã xác nhận thu COD!');
+        renderAll();
+      }
+
+      // ---------- Reschedule Modal (Cumulative +15p/+30p/+1g/+2g, explicit confirm) ----------
+      function initRescheduleHourGrid() {
+        const grid = document.getElementById('rescheduleHourGrid');
+        grid.innerHTML = HOUR_SLOTS.map(t => `<button class="hour-chip" data-hour="${t}" type="button">${t}</button>`).join('');
+      }
+
+      function resetRescheduleToNow() {
+        const now = new Date();
+        rescheduleDraft.dayMode = 'today';
+        rescheduleDraft.dateKey = getLocalDateKey(now);
+        rescheduleDraft.timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        rescheduleDraft.anyTimeTomorrow = false;
+        document.getElementById('customDateWrap').style.display = 'none';
+        updateReschedulePreview();
+      }
+
+      function openRescheduleModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        activeOrderId = orderId;
+        const nextCount = (order.rescheduleCount || 0) + 1;
+        document.getElementById('rescheduleOrderInfo').textContent =
+          `${order.code} • ${order.name || 'Khách hàng'} (Hẹn lần ${nextCount})`;
+        document.getElementById('rescheduleNote').value = order.note || '';
+        resetRescheduleToNow();
+        openModal('modalReschedule');
+      }
+
+      function addCumulativeMinutes(mins) {
+        if (rescheduleDraft.anyTimeTomorrow) {
+          resetRescheduleToNow();
+        }
+        const [y, m, d] = (rescheduleDraft.dateKey || getLocalDateKey()).split('-').map(Number);
+        const [hh, mm] = (rescheduleDraft.timeStr || '09:00').split(':').map(Number);
+        const dt = new Date(y, m - 1, d, hh, mm + mins, 0);
+        rescheduleDraft.dateKey = getLocalDateKey(dt);
+        rescheduleDraft.timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const today = getLocalDateKey();
+        const tomorrow = addDaysKey(today, 1);
+        rescheduleDraft.dayMode = rescheduleDraft.dateKey === today ? 'today'
+          : (rescheduleDraft.dateKey === tomorrow ? 'tomorrow' : 'custom');
+        rescheduleDraft.anyTimeTomorrow = false;
+        document.getElementById('customDateWrap').style.display = rescheduleDraft.dayMode === 'custom' ? 'block' : 'none';
+        if (rescheduleDraft.dayMode === 'custom') {
+          document.getElementById('rescheduleCustomDate').value = rescheduleDraft.dateKey;
+        }
+        updateReschedulePreview();
+      }
+
+      function updateReschedulePreview() {
+        document.querySelectorAll('#rescheduleDayChips .chip').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.day === rescheduleDraft.dayMode);
+        });
+        document.querySelectorAll('#reschedulePeriodChips .chip').forEach(btn => {
+          btn.classList.toggle('selected', !rescheduleDraft.anyTimeTomorrow && btn.dataset.period === rescheduleDraft.timeStr);
+        });
+        document.querySelectorAll('#rescheduleHourGrid .hour-chip').forEach(btn => {
+          btn.classList.toggle('selected', !rescheduleDraft.anyTimeTomorrow && btn.dataset.hour === rescheduleDraft.timeStr);
+        });
+        const order = state.orders.find(o => o.id === activeOrderId);
+        const nextCount = ((order && order.rescheduleCount) || 0) + 1;
+        const whenTxt = rescheduleDraft.anyTimeTomorrow
+          ? `${formatDateVN(rescheduleDraft.dateKey)} (chưa rõ giờ)`
+          : `${formatDateVN(rescheduleDraft.dateKey)} lúc ${rescheduleDraft.timeStr}`;
+        document.getElementById('rescheduleLivePreview').textContent = `Hẹn lại: ${whenTxt} (Hẹn lần ${nextCount})`;
+      }
+
+      function commitReschedule() {
+        const order = state.orders.find(o => o.id === activeOrderId);
+        if (!order) return;
+        order.status = 'rescheduled';
+        order.rescheduleCount = (order.rescheduleCount || 0) + 1;
+        order.reschedule = {
+          dateKey: rescheduleDraft.dateKey,
+          timeStr: rescheduleDraft.timeStr,
+          anyTimeTomorrow: rescheduleDraft.anyTimeTomorrow
+        };
+        const note = document.getElementById('rescheduleNote').value.trim();
+        if (note) order.note = note;
+        order.updatedAt = Date.now();
+        saveState();
+        closeModal('modalReschedule');
+        showToast('Đã lưu lịch hẹn giao lại!');
+        renderAll();
+      }
+
+      // ---------- Refuse Modal (Explicit confirm) ----------
+      function openRefuseModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        activeOrderId = orderId;
+        refuseDraft.reason = '';
+        document.getElementById('refuseOrderInfo').textContent =
+          `${order.code} • ${order.name || 'Khách hàng'} • ${order.phone || 'Không SĐT'}`;
+        document.getElementById('refuseDetailNote').value = '';
+        document.getElementById('refuseSaveCustomer').checked = true;
+        updateRefusePreview();
+        openModal('modalRefuse');
+      }
+
+      function updateRefusePreview() {
+        document.querySelectorAll('#refuseReasonChips .chip').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.reason === refuseDraft.reason);
+        });
+        const detail = document.getElementById('refuseDetailNote').value.trim();
+        const el = document.getElementById('refuseLivePreview');
+        if (!refuseDraft.reason) {
+          el.textContent = 'Chưa chọn lý do hoàn (bấm chọn 1 lý do bên trên)';
+        } else {
+          el.textContent = `Lý do hoàn: ${refuseDraft.reason}${detail ? ' — ' + detail : ''}`;
+        }
+      }
+
+      function commitRefuse() {
+        if (!refuseDraft.reason) {
+          showToast('Vui lòng chọn 1 lý do hoàn trước!');
+          return;
+        }
+        const order = state.orders.find(o => o.id === activeOrderId);
+        if (!order) return;
+        const detail = document.getElementById('refuseDetailNote').value.trim();
+        order.status = 'refused';
+        order.refuseReason = refuseDraft.reason;
+        order.refuseNote = detail;
+        order.updatedAt = Date.now();
+
+        if (document.getElementById('refuseSaveCustomer').checked && order.phone) {
+          const { key } = sanitizePhone(order.phone);
+          if (key) {
+            const isSevere = refuseDraft.reason === 'Báo không đặt' || refuseDraft.reason === 'Hủy ngang / đổi ý';
+            const prev = state.customers[key];
+            const entryText = `${formatDateVN(getLocalDateKey())}: ${refuseDraft.reason}${detail ? ' (' + detail + ')' : ''}`;
+            state.customers[key] = {
+              name: order.name || (prev && prev.name) || '',
+              level: isSevere ? 'danger' : (prev && prev.level === 'danger' ? 'danger' : 'warn'),
+              note: prev && prev.note ? `${entryText} | ${prev.note}` : entryText,
+              updatedAt: Date.now()
+            };
+          }
+        }
+
+        saveState();
+        closeModal('modalRefuse');
+        showToast('Đã lưu lý do hoàn đơn!');
+        renderAll();
+      }
+
+      // ---------- Reconciliation & History ----------
+      function computeReconciliation() {
+        const today = getLocalDateKey();
+        const scope = state.orders.filter(o =>
+          o.dateKey === today || o.status === 'pending_ck' || o.status === 'rescheduled'
+        );
+        const paidCashOrders = scope.filter(o => o.status === 'paid_cash');
+        const paidCkOrders = scope.filter(o => o.status === 'paid_ck');
+        const pendingCkOrders = scope.filter(o => o.status === 'pending_ck');
+        const rescheduledOrders = scope.filter(o => o.status === 'rescheduled');
+        const refusedOrders = scope.filter(o => o.status === 'refused');
+
+        const cashTotal = paidCashOrders.reduce((s, o) => s + (o.cod || 0), 0);
+        const ckTotal = paidCkOrders.reduce((s, o) => s + (o.cod || 0), 0);
+        const pendingTotal = pendingCkOrders.reduce((s, o) => s + (o.cod || 0), 0);
+        const reasonCounts = {};
+        refusedOrders.forEach(o => {
+          const r = o.refuseReason || 'Khác';
+          reasonCounts[r] = (reasonCounts[r] || 0) + 1;
+        });
+
+        return {
+          dateKey: today,
+          totalOrders: scope.length,
+          completedCount: paidCashOrders.length + paidCkOrders.length,
+          cashCount: paidCashOrders.length,
+          cashTotal,
+          ckCount: paidCkOrders.length,
+          ckTotal,
+          pendingCount: pendingCkOrders.length,
+          pendingTotal,
+          rescheduledCount: rescheduledOrders.length,
+          refusedCount: refusedOrders.length,
+          reasonCounts,
+          remitTotal: cashTotal + ckTotal
+        };
+      }
+
+      function buildReconText(r) {
+        const lines = [
+          `BÁO CÁO CHỐT CA SHIPPER (${r.dateKey})`,
+          state.settings.shipperName ? `Shipper/Bưu cục: ${state.settings.shipperName}` : null,
+          `• Tổng đơn tuyến: ${r.totalOrders} đơn`,
+          `• Hoàn thành: ${r.completedCount} đơn (TM: ${r.cashCount}, CK: ${r.ckCount})`,
+          `• Tiền mặt đã thu: ${formatMoney(r.cashTotal)}`,
+          `• Chuyển khoản đã nhận: ${formatMoney(r.ckTotal)}`,
+          `• Chờ chuyển khoản: ${r.pendingCount} đơn (${formatMoney(r.pendingTotal)})`,
+          `• Khách hẹn lại: ${r.rescheduledCount} đơn`,
+          `• Hoàn / Không đặt: ${r.refusedCount} đơn`,
+          ...Object.entries(r.reasonCounts).map(([k, v]) => `   - ${k}: ${v}`),
+          `=> TỔNG COD CẦN NỘP BƯU CỤC: ${formatMoney(r.remitTotal)}`
+        ].filter(Boolean);
+        return lines.join('\n');
+      }
+
+      function openReconModal() {
+        const r = computeReconciliation();
+        const reasonRows = Object.entries(r.reasonCounts).length
+          ? Object.entries(r.reasonCounts).map(([k, v]) =>
+              `<div class="recon-row" style="padding-left:12px;font-size:13px;color:#991b1b;"><span>• ${escHtml(k)}</span><strong>${v} đơn</strong></div>`
+            ).join('')
+          : '';
+
+        const histHtml = state.shiftHistory.length
+          ? state.shiftHistory.slice(0, 7).map(h => `
+              <div class="card" style="padding:10px 12px;margin-bottom:8px;background:#f8fafc;">
+                <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13.5px;">
+                  <span>📅 ${escHtml(h.dateKey)}</span>
+                  <span style="color:#059669;">Nộp: ${formatMoney(h.remitTotal)}</span>
+                </div>
+                <div style="font-size:12px;color:#475569;margin-top:3px;">
+                  Giao ${h.completedCount}/${h.totalOrders} • TM ${formatMoney(h.cashTotal)} • CK ${formatMoney(h.ckTotal)} • Chờ CK ${h.pendingCount} • Hoàn ${h.refusedCount}
+                </div>
+              </div>
+            `).join('')
+          : '<div style="font-size:13px;color:#64748b;">Chưa có lịch sử chốt ca.</div>';
+
+        document.getElementById('reconBody').innerHTML = `
+          <div class="card" style="margin-bottom:12px;">
+            <div class="recon-row"><span>Tổng đơn trong ca</span><strong>${r.totalOrders} đơn</strong></div>
+            <div class="recon-row"><span>Đã hoàn thành</span><strong style="color:#059669;">${r.completedCount} đơn</strong></div>
+            <div class="recon-row"><span>Tiền mặt đã thu (${r.cashCount})</span><strong>${formatMoney(r.cashTotal)}</strong></div>
+            <div class="recon-row"><span>Chuyển khoản đã nhận (${r.ckCount})</span><strong>${formatMoney(r.ckTotal)}</strong></div>
+            <div class="recon-row"><span>Chờ chuyển khoản (${r.pendingCount})</span><strong style="color:#dc2626;">${formatMoney(r.pendingTotal)}</strong></div>
+            <div class="recon-row"><span>Khách hẹn lại</span><strong style="color:#1d4ed8;">${r.rescheduledCount} đơn</strong></div>
+            <div class="recon-row"><span>Hoàn / Không đặt</span><strong style="color:#dc2626;">${r.refusedCount} đơn</strong></div>
+            ${reasonRows}
+            <div class="recon-total">
+              <span>TỔNG COD NỘP BƯU CỤC</span>
+              <span>${formatMoney(r.remitTotal)}</span>
+            </div>
+          </div>
+          <div class="section-header"><div class="section-title">🕘 Lịch sử chốt ca gần đây</div></div>
+          ${histHtml}
+        `;
+        openModal('modalRecon');
+      }
+
+      // ---------- Settings Modal ----------
+      function openSettingsModal() {
+        const s = state.settings;
+        document.getElementById('setBankCode').value = s.bankCode || '';
+        document.getElementById('setAccountNo').value = s.accountNo || '';
+        document.getElementById('setAccountName').value = s.accountName || '';
+        document.getElementById('setCutoff').value = s.cutoffTime || '22:00';
+        document.getElementById('setShipperName').value = s.shipperName || '';
+        openModal('modalSettings');
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        // Bottom tabs
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTab = btn.dataset.tab;
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + currentTab).classList.add('active');
+            renderAll();
+          });
+        });
+
+        // Today filters
+        document.querySelectorAll('#todayFilters .filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.filter;
+            document.querySelectorAll('#todayFilters .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+            renderTodayTab(getLocalDateKey());
+          });
+        });
+
+        document.getElementById('searchToday').addEventListener('input', () => renderTodayTab(getLocalDateKey()));
+        document.getElementById('searchCustomers').addEventListener('input', renderCustomersTab);
+
+        // Top buttons & FAB
+        document.getElementById('btnAddOrder').addEventListener('click', () => openOrderModal());
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('btnOpenRecon').addEventListener('click', openReconModal);
+        document.getElementById('btnAddCustomerNote').addEventListener('click', () => {
+          document.getElementById('custPhone').value = '';
+          document.getElementById('custName').value = '';
+          document.getElementById('custLevel').value = 'danger';
+          document.getElementById('custNote').value = '';
+          openModal('modalCustomer');
+        });
+
+        // Close modal buttons & backdrop click
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+          bg.addEventListener('click', e => {
+            if (e.target === bg) bg.classList.remove('open');
+          });
+        });
+
+        // Delegated order card actions
+        document.body.addEventListener('click', e => {
+          const actBtn = e.target.closest('[data-action]');
+          if (actBtn) {
+            const action = actBtn.dataset.action;
+            const id = actBtn.dataset.id;
+            if (action === 'qr') openQrModal(id);
+            else if (action === 'pay') openPayModal(id);
+            else if (action === 'reschedule') openRescheduleModal(id);
+            else if (action === 'refuse') openRefuseModal(id);
+            else if (action === 'edit') openOrderModal(id);
+            else if (action === 'drop_ck') {
+              const o = state.orders.find(x => x.id === id);
+              if (o) {
+                o.status = 'pending_ck';
+                o.updatedAt = Date.now();
+                saveState();
+                showToast('Đã chuyển sang Chờ chuyển khoản!');
+                renderAll();
+              }
+            }
+            return;
+          }
+          const delCust = e.target.closest('[data-del-customer]');
+          if (delCust) {
+            const phone = delCust.dataset.delCustomer;
+            delete state.customers[phone];
+            saveState();
+            showToast('Đã xóa ghi chú khách!');
+            renderAll();
+          }
+        });
+
+        // Order form manual-edit tracking & customer check
+        ['orderCode', 'orderCod', 'orderPhone', 'orderName', 'orderAddress'].forEach(id => {
+          document.getElementById(id).addEventListener('input', e => {
+            e.target.dataset.manual = e.target.value.trim() ? '1' : '0';
+          });
+        });
+        document.getElementById('orderPhone').addEventListener('input', checkOrderFormCustomerWarning);
+        document.getElementById('ocrFileInput').addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) handleOcrFile(e.target.files[0]);
+        });
+        document.getElementById('btnParseManualText').addEventListener('click', () => {
+          const raw = document.getElementById('ocrRawText').value;
+          const count = applyParsedToOrderForm(parseShippingLabelText(raw));
+          showToast(count > 0 ? `Đã tự điền ${count} mục!` : 'Không tách được thêm mục mới.');
+        });
+        document.getElementById('btnSaveOrder').addEventListener('click', saveOrderFromModal);
+
+        // QR modal actions
+        document.getElementById('btnCopyQrMsg').addEventListener('click', () => {
+          copyText(document.getElementById('qrMessageText').value, 'Đã copy tin nhắn nhắc CK!');
+        });
+        document.getElementById('btnCopyQrImg').addEventListener('click', async () => {
+          const order = state.orders.find(o => o.id === activeOrderId);
+          if (!order) return;
+          try {
+            const blob = await fetchQrBlob(order);
+            if (navigator.clipboard && window.ClipboardItem) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast('Đã copy ảnh QR! Dán vào Zalo ngay.');
+              return;
+            }
+            throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
+          } catch (err) {
+            showToast('Mẹo: Nhấn giữ ảnh QR để lưu hoặc bấm Tải ảnh QR');
+          }
+        });
+        document.getElementById('btnDownloadQr').addEventListener('click', async () => {
+          const order = state.orders.find(o => o.id === activeOrderId);
+          if (!order) return;
+          try {
+            const blob = await fetchQrBlob(order);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `QR-${(order.code || 'COD').replace(/[^A-Za-z0-9\-]/g, '')}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Đã tải ảnh QR!');
+          } catch (err) {
+            showToast(err.message || 'Không tải được ảnh QR');
+          }
+        });
+        document.getElementById('btnShareQr').addEventListener('click', async () => {
+          const order = state.orders.find(o => o.id === activeOrderId);
+          if (!order) return;
+          const msg = document.getElementById('qrMessageText').value;
+          try {
+            const blob = await fetchQrBlob(order);
+            const file = new File([blob], `QR-${(order.code || 'COD').replace(/[^A-Za-z0-9\-]/g, '')}.png`, { type: 'image/png' });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], text: msg, title: 'Mã QR thanh toán COD' });
+              return;
+            }
+            if (navigator.share) {
+              await navigator.share({ text: msg, title: 'Nhắc thanh toán COD' });
+              return;
+            }
+            await copyText(msg, 'Thiết bị không hỗ trợ Share — đã copy tin nhắn!');
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              await copyText(msg, 'Đã copy tin nhắn (chưa chia sẻ được ảnh QR)');
+            }
+          }
+        });
+
+        // Pay modal chips (never auto-save)
+        document.querySelectorAll('#payMethodChips .chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            payDraft.method = btn.dataset.pay;
+            updatePayPreview();
+          });
+        });
+        document.getElementById('payAmountInput').addEventListener('input', updatePayPreview);
+        document.getElementById('btnConfirmPay').addEventListener('click', commitPay);
+
+        // Reschedule modal chips (never auto-save)
+        document.querySelectorAll('[data-add-min]').forEach(btn => {
+          btn.addEventListener('click', () => addCumulativeMinutes(parseInt(btn.dataset.addMin, 10)));
+        });
+        document.getElementById('btnResetRescheduleNow').addEventListener('click', resetRescheduleToNow);
+        document.querySelectorAll('#rescheduleDayChips .chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.day;
+            const today = getLocalDateKey();
+            rescheduleDraft.dayMode = mode;
+            rescheduleDraft.anyTimeTomorrow = (mode === 'tomorrow_any');
+            document.getElementById('customDateWrap').style.display = mode === 'custom' ? 'block' : 'none';
+            if (mode === 'today') rescheduleDraft.dateKey = today;
+            else if (mode === 'tomorrow' || mode === 'tomorrow_any') rescheduleDraft.dateKey = addDaysKey(today, 1);
+            else if (mode === 'custom') {
+              const input = document.getElementById('rescheduleCustomDate');
+              if (!input.value) input.value = addDaysKey(today, 2);
+              rescheduleDraft.dateKey = input.value;
+            }
+            updateReschedulePreview();
+          });
+        });
+        document.getElementById('rescheduleCustomDate').addEventListener('change', e => {
+          if (e.target.value) {
+            rescheduleDraft.dateKey = e.target.value;
+            rescheduleDraft.anyTimeTomorrow = false;
+            updateReschedulePreview();
+          }
+        });
+        document.querySelectorAll('#reschedulePeriodChips .chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            rescheduleDraft.timeStr = btn.dataset.period;
+            rescheduleDraft.anyTimeTomorrow = false;
+            if (rescheduleDraft.dayMode === 'tomorrow_any') rescheduleDraft.dayMode = 'tomorrow';
+            updateReschedulePreview();
+          });
+        });
+        document.getElementById('rescheduleHourGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-hour]');
+          if (!btn) return;
+          rescheduleDraft.timeStr = btn.dataset.hour;
+          rescheduleDraft.anyTimeTomorrow = false;
+          if (rescheduleDraft.dayMode === 'tomorrow_any') rescheduleDraft.dayMode = 'tomorrow';
+          updateReschedulePreview();
+        });
+        document.getElementById('btnConfirmReschedule').addEventListener('click', commitReschedule);
+
+        // Refuse modal chips (never auto-save)
+        document.querySelectorAll('#refuseReasonChips .chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            refuseDraft.reason = btn.dataset.reason;
+            updateRefusePreview();
+          });
+        });
+        document.getElementById('refuseDetailNote').addEventListener('input', updateRefusePreview);
+        document.getElementById('btnConfirmRefuse').addEventListener('click', commitRefuse);
+
+        // Customer modal
+        document.getElementById('btnSaveCustomer').addEventListener('click', () => {
+          const phoneRaw = document.getElementById('custPhone').value.trim();
+          const { key } = sanitizePhone(phoneRaw);
+          const note = document.getElementById('custNote').value.trim();
+          if (!key) { showToast('Vui lòng nhập số điện thoại khách!'); return; }
+          if (!note) { showToast('Vui lòng nhập nội dung ghi chú!'); return; }
+          state.customers[key] = {
+            name: document.getElementById('custName').value.trim(),
+            level: document.getElementById('custLevel').value,
+            note,
+            updatedAt: Date.now()
+          };
+          saveState();
+          closeModal('modalCustomer');
+          showToast('Đã lưu vào Sổ khách!');
+          renderAll();
+        });
+
+        // Reconciliation modal actions
+        document.getElementById('btnCopyRecon').addEventListener('click', () => {
+          copyText(buildReconText(computeReconciliation()), 'Đã copy báo cáo chốt ca!');
+        });
+        document.getElementById('btnCloseShift').addEventListener('click', () => {
+          const r = computeReconciliation();
+          state.shiftHistory.unshift(Object.assign({ closedAt: Date.now() }, r));
+          if (state.shiftHistory.length > 60) state.shiftHistory.length = 60;
+          saveState();
+          showToast('Đã lưu chốt ca hôm nay! Đơn chưa CK vẫn được giữ lại.');
+          openReconModal();
+        });
+
+        // Settings modal actions
+        document.getElementById('btnSaveSettings').addEventListener('click', () => {
+          state.settings = {
+            bankCode: document.getElementById('setBankCode').value,
+            accountNo: document.getElementById('setAccountNo').value.replace(/\s+/g, ''),
+            accountName: document.getElementById('setAccountName').value.trim().toUpperCase(),
+            cutoffTime: document.getElementById('setCutoff').value || '22:00',
+            shipperName: document.getElementById('setShipperName').value.trim()
+          };
+          saveState();
+          closeModal('modalSettings');
+          showToast('Đã lưu cài đặt!');
+          renderAll();
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `so-tuyen-shipper-${getLocalDateKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Đã xuất tệp sao lưu JSON!');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              if (!Array.isArray(parsed.orders)) throw new Error('Tệp không hợp lệ');
+              state = {
+                settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+                orders: parsed.orders,
+                customers: parsed.customers || {},
+                shiftHistory: Array.isArray(parsed.shiftHistory) ? parsed.shiftHistory : []
+              };
+              saveState();
+              closeModal('modalSettings');
+              showToast('Đã khôi phục dữ liệu thành công!');
+              renderAll();
+            } catch (err) {
+              showToast('Tệp JSON không hợp lệ!');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // ---------- Init ----------
+      initRescheduleHourGrid();
+      bindEvents();
+      renderAll();
+      // Refresh cutoff countdown badges every minute
+      setInterval(() => {
+        if (currentTab === 'today' || currentTab === 'pending') renderAll();
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
