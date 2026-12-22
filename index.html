@@ -686,6 +686,203 @@
       cursor: pointer;
     }
     .checkbox-row input { width: 20px; height: 20px; accent-color: #dc2626; }
+
+    /* Sort & GPS bar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .sort-bar::-webkit-scrollbar { display: none; }
+    .sort-chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sort-chip.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .gps-pill {
+      flex-shrink: 0;
+      margin-left: auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .gps-pill.active {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .gps-pill.denied {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Area cluster header */
+    .cluster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin: 12px 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .cluster-map-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .move-btns {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 6px;
+    }
+    .btn-move {
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Dual FAB */
+    .fab-group {
+      position: fixed;
+      right: 14px;
+      bottom: 80px;
+      display: flex;
+      gap: 8px;
+      z-index: 40;
+    }
+    .fab-group .fab {
+      position: static;
+      right: auto;
+      bottom: auto;
+    }
+    .fab-scan {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Live Camera Modal */
+    .cam-sheet {
+      background: #0f172a;
+      color: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 18px 18px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 94vh;
+    }
+    .cam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #1e293b;
+    }
+    .cam-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      overflow: hidden;
+    }
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-roi {
+      position: absolute;
+      inset: 14% 8%;
+      border: 2.5px solid #38bdf8;
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+    }
+    .cam-roi::after {
+      content: 'Đưa mã vạch / tem đơn vào khung';
+      position: absolute;
+      left: 50%;
+      bottom: -28px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .cam-status-pill {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #bae6fd;
+      text-align: center;
+    }
+    .cam-controls {
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0f172a;
+    }
+    .cam-btn-row {
+      display: flex;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -719,6 +916,13 @@
           <button class="filter-chip" data-filter="refused" type="button">Hoàn/Bom</button>
         </div>
 
+        <div class="sort-bar" id="todaySortBar">
+          <button class="sort-chip active" data-sort="area" type="button">🗺️ Khu vực / Gần tôi</button>
+          <button class="sort-chip" data-sort="default" type="button">⏰ Ưu tiên hẹn</button>
+          <button class="sort-chip" data-sort="newest" type="button">🕒 Mới thêm</button>
+          <button class="gps-pill" id="btnToggleGps" type="button">📍 Bật GPS</button>
+        </div>
+
         <div id="todayOrdersList"></div>
       </section>
 
@@ -745,7 +949,10 @@
       </section>
     </main>
 
-    <button class="fab" id="btnAddOrder" type="button">＋ Thêm đơn</button>
+    <div class="fab-group">
+      <button class="fab-scan" id="btnQuickScan" type="button">📷 Quét</button>
+      <button class="fab" id="btnAddOrder" type="button">＋ Thêm đơn</button>
+    </div>
 
     <nav class="bottom-nav" aria-label="Điều hướng chính">
       <button class="nav-item active" data-tab="today" type="button">
@@ -776,8 +983,11 @@
 
         <div class="card" style="background:#f8fafc;padding:10px 12px;margin-bottom:12px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-blue btn-sm" id="btnOpenLiveCam" type="button" style="flex:1;">
+              📷 Quét Camera trực tiếp
+            </button>
             <label class="btn btn-soft-blue btn-sm" style="flex:1;cursor:pointer;">
-              📷 Chụp / Chọn ảnh vận đơn (OCR)
+              🖼️ Ảnh tem (OCR)
               <input type="file" id="ocrFileInput" accept="image/*" capture="environment" style="display:none;">
             </label>
           </div>
@@ -1091,6 +1301,10 @@
             <input class="input" id="setShipperName" placeholder="VD: SPX / J&T">
           </div>
         </div>
+        <div class="field">
+          <label class="field-label" for="setDefaultArea">Khu vực giao mặc định (tự nối khi mở Map)</label>
+          <input class="input" id="setDefaultArea" placeholder="VD: Thủ Đức, TP.HCM hoặc Cầu Giấy, Hà Nội">
+        </div>
 
         <div class="section-header" style="margin-top:10px;">
           <div class="section-title">💾 Sao lưu & Khôi phục dữ liệu</div>
@@ -1109,6 +1323,34 @@
     </div>
   </div>
 
+  <!-- MODAL: QUÉT CAMERA TRỰC TIẾP -->
+  <div class="modal-backdrop" id="modalCamera">
+    <div class="cam-sheet">
+      <div class="cam-header">
+        <div style="font-size:16px;font-weight:800;">📷 Quét Camera trực tiếp</div>
+        <button class="modal-close" id="btnCloseCam" type="button" style="background:#334155;color:#fff;">✕</button>
+      </div>
+      <div class="cam-viewport">
+        <video class="cam-video" id="camVideo" autoplay playsinline muted></video>
+        <div class="cam-roi"></div>
+      </div>
+      <div class="cam-status-pill" id="camStatus">Đang mở camera sau...</div>
+      <div class="cam-controls">
+        <div class="cam-btn-row">
+          <button class="btn btn-blue" id="btnCamCaptureOcr" type="button" style="flex:2;">📸 Chụp & Đọc tem (OCR)</button>
+          <button class="btn" id="btnCamTorch" type="button" style="flex:1;display:none;">🔦 Flash</button>
+        </div>
+        <div class="cam-btn-row" style="align-items:center;justify-content:space-between;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#e2e8f0;cursor:pointer;">
+            <input type="checkbox" id="chkCamBatch" style="width:18px;height:18px;accent-color:#38bdf8;">
+            Quét liên tiếp nhiều đơn
+          </label>
+          <button class="btn btn-sm" id="btnCamFallbackFile" type="button" style="background:#334155;color:#fff;border-color:#475569;">🖼️ Chọn ảnh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1122,7 +1364,8 @@
           accountNo: '',
           accountName: '',
           cutoffTime: '22:00',
-          shipperName: ''
+          shipperName: '',
+          defaultArea: ''
         },
         orders: [],
         customers: {}, // keyed by normalized phone (or masked phone)
@@ -1147,7 +1390,19 @@
       let state = loadState();
       let currentTab = 'today';
       let currentFilter = 'all';
+      let currentSort = 'area';
       let activeOrderId = null;
+      let riderPos = null; // { lat, lng, acc, updatedAt }
+      let gpsState = 'idle'; // idle | loading | active | denied
+
+      // Live camera runtime state
+      let camStream = null;
+      let camScanTimer = null;
+      let camBarcodeDetector = null;
+      let camTorchOn = false;
+      let camOpenedFromOrderModal = false;
+      let camLastBatchCode = '';
+      let camLastBatchAt = 0;
 
       // Modal working states (never auto-saved on chip tap)
       let payDraft = { method: 'paid_ck' };
@@ -1428,13 +1683,10 @@
         });
       }
 
-      async function handleOcrFile(file) {
-        if (!file) return;
+      async function handleOcrCanvas(canvas) {
         const statusEl = document.getElementById('ocrStatus');
         statusEl.style.display = 'block';
-        statusEl.textContent = '⏳ Đang xử lý ảnh vận đơn...';
         try {
-          const canvas = await preprocessImageForOcr(file);
           statusEl.textContent = '⏳ Đang tải bộ đọc OCR (vie+eng)...';
           const Tesseract = await loadTesseract();
           statusEl.textContent = '🔍 Đang đọc chữ trên vận đơn...';
@@ -1456,6 +1708,437 @@
           statusEl.textContent = '❌ ' + (err.message || 'Lỗi đọc ảnh OCR. Bạn có thể dán chữ thủ công bên dưới.');
           document.getElementById('ocrDetails').open = true;
         }
+      }
+
+      async function handleOcrFile(file) {
+        if (!file) return;
+        const statusEl = document.getElementById('ocrStatus');
+        statusEl.style.display = 'block';
+        statusEl.textContent = '⏳ Đang xử lý ảnh vận đơn...';
+        try {
+          const canvas = await preprocessImageForOcr(file);
+          await handleOcrCanvas(canvas);
+        } catch (err) {
+          statusEl.textContent = '❌ ' + (err.message || 'Lỗi xử lý ảnh.');
+        }
+      }
+
+      // ---------- Live Camera Scanner (Barcode/QR + 1-Tap OCR) ----------
+      function playScanBeep() {
+        try {
+          if (navigator.vibrate) navigator.vibrate(60);
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 1280;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(() => { osc.stop(); ctx.close(); }, 90);
+        } catch (_) {}
+      }
+
+      function captureVideoToCanvas(video) {
+        const vw = video.videoWidth || 1280;
+        const vh = video.videoHeight || 720;
+        const maxW = 1400;
+        const scale = Math.min(1, maxW / vw);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vw * scale);
+        canvas.height = Math.round(vh * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        const contrast = 1.4;
+        for (let i = 0; i < d.length; i += 4) {
+          let v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          v = (v - 128) * contrast + 128;
+          v = Math.max(0, Math.min(255, v));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+      }
+
+      function stopLiveCamera() {
+        if (camScanTimer) {
+          clearInterval(camScanTimer);
+          camScanTimer = null;
+        }
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+        }
+        camTorchOn = false;
+        const video = document.getElementById('camVideo');
+        if (video) video.srcObject = null;
+        const torchBtn = document.getElementById('btnCamTorch');
+        if (torchBtn) {
+          torchBtn.style.display = 'none';
+          torchBtn.textContent = '🔦 Flash';
+        }
+        closeModal('modalCamera');
+      }
+
+      async function openLiveCamera(fromOrderModal = false) {
+        camOpenedFromOrderModal = fromOrderModal;
+        const statusEl = document.getElementById('camStatus');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Trình duyệt không hỗ trợ camera trực tiếp — mở chọn ảnh.');
+          if (!fromOrderModal) openOrderModal();
+          document.getElementById('ocrFileInput').click();
+          return;
+        }
+        openModal('modalCamera');
+        statusEl.textContent = '⏳ Đang mở camera sau...';
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          const video = document.getElementById('camVideo');
+          video.srcObject = camStream;
+          await video.play();
+
+          // Check hardware torch support
+          const track = camStream.getVideoTracks()[0];
+          const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+          const torchBtn = document.getElementById('btnCamTorch');
+          if (caps && caps.torch) {
+            torchBtn.style.display = '';
+            torchBtn.textContent = '🔦 Flash';
+          } else {
+            torchBtn.style.display = 'none';
+          }
+
+          // Start native BarcodeDetector loop if available
+          if ('BarcodeDetector' in window) {
+            try {
+              camBarcodeDetector = new window.BarcodeDetector({
+                formats: ['code_128', 'code_39', 'qr_code', 'ean_13', 'ean_8', 'itf']
+              });
+              statusEl.textContent = '🎯 Đưa mã vạch / QR vào khung — tự bắt ngay!';
+              camScanTimer = setInterval(() => scanBarcodeTick(video), 220);
+            } catch (_) {
+              statusEl.textContent = '📸 Canh rõ tem đơn rồi bấm "Chụp & Đọc tem (OCR)"';
+            }
+          } else {
+            statusEl.textContent = '📸 Canh rõ tem đơn rồi bấm "Chụp & Đọc tem (OCR)"';
+          }
+        } catch (err) {
+          stopLiveCamera();
+          showToast('Không mở được camera (cần HTTPS & cấp quyền Camera). Chuyển sang chụp ảnh thường.');
+          if (!fromOrderModal) openOrderModal();
+          document.getElementById('ocrFileInput').click();
+        }
+      }
+
+      async function scanBarcodeTick(video) {
+        if (!camBarcodeDetector || !camStream || video.readyState < 2) return;
+        try {
+          const results = await camBarcodeDetector.detect(video);
+          if (!results || !results.length) return;
+          const hit = results.find(r => r.rawValue && r.rawValue.trim().length >= 5);
+          if (!hit) return;
+          const code = hit.rawValue.trim();
+          const isBatch = document.getElementById('chkCamBatch').checked;
+          const now = Date.now();
+
+          if (isBatch) {
+            if (code === camLastBatchCode && now - camLastBatchAt < 2800) return;
+            camLastBatchCode = code;
+            camLastBatchAt = now;
+            playScanBeep();
+            const exists = state.orders.find(o => o.code === code && o.dateKey === getLocalDateKey());
+            if (exists) {
+              document.getElementById('camStatus').textContent = `⚠️ Mã ${code} đã có trong danh sách hôm nay`;
+              return;
+            }
+            state.orders.unshift({
+              id: 'ord_' + now + '_' + Math.random().toString(36).slice(2, 6),
+              dateKey: getLocalDateKey(),
+              code,
+              cod: 0,
+              phone: '',
+              name: '',
+              address: '',
+              status: 'delivering',
+              note: 'Quét nhanh từ camera',
+              rescheduleCount: 0,
+              reschedule: null,
+              refuseReason: '',
+              refuseNote: '',
+              createdAt: now,
+              updatedAt: now
+            });
+            saveState();
+            renderAll();
+            document.getElementById('camStatus').textContent = `✅ Đã thêm mã: ${code} — Đưa đơn tiếp theo vào!`;
+            showToast(`✅ Đã quét thêm ${code}`);
+            return;
+          }
+
+          // Single scan mode: grab crisp frame + lock code + open modalOrder + auto OCR
+          playScanBeep();
+          const frameCanvas = captureVideoToCanvas(video);
+          stopLiveCamera();
+          if (!camOpenedFromOrderModal) openOrderModal();
+          const codeEl = document.getElementById('orderCode');
+          codeEl.value = code;
+          codeEl.dataset.manual = '1'; // lock scanned barcode so OCR never overwrites it
+          document.getElementById('tagCode').style.display = 'inline';
+          showToast(`🎯 Đã bắt mã ${code}! Đang đọc thêm SĐT & COD...`);
+          handleOcrCanvas(frameCanvas);
+        } catch (_) {}
+      }
+
+      async function toggleCamTorch() {
+        if (!camStream) return;
+        const track = camStream.getVideoTracks()[0];
+        if (!track) return;
+        try {
+          camTorchOn = !camTorchOn;
+          await track.applyConstraints({ advanced: [{ torch: camTorchOn }] });
+          document.getElementById('btnCamTorch').textContent = camTorchOn ? '🔦 Tắt Flash' : '🔦 Flash';
+        } catch (_) {
+          showToast('Thiết bị không hỗ trợ bật đèn Flash trên trình duyệt.');
+        }
+      }
+
+      // ---------- GPS Location, Google Maps & Area Route Clustering ----------
+      function updateGpsPill() {
+        const btn = document.getElementById('btnToggleGps');
+        if (!btn) return;
+        btn.classList.remove('active', 'denied');
+        if (gpsState === 'loading') {
+          btn.textContent = '⏳ Đang định vị...';
+        } else if (gpsState === 'active' && riderPos) {
+          btn.classList.add('active');
+          btn.textContent = '📍 GPS đã bật';
+        } else if (gpsState === 'denied') {
+          btn.classList.add('denied');
+          btn.textContent = '📍 Bật lại GPS';
+        } else {
+          btn.textContent = '📍 Bật GPS';
+        }
+      }
+
+      function requestRiderLocation(silent = false) {
+        return new Promise(resolve => {
+          if (!navigator.geolocation) {
+            gpsState = 'denied';
+            updateGpsPill();
+            if (!silent) showToast('Thiết bị không hỗ trợ định vị GPS.');
+            resolve(null);
+            return;
+          }
+          gpsState = 'loading';
+          updateGpsPill();
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              riderPos = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                acc: Math.round(pos.coords.accuracy || 0),
+                updatedAt: Date.now()
+              };
+              gpsState = 'active';
+              updateGpsPill();
+              if (!silent) showToast(`📍 Đã cập nhật vị trí (±${riderPos.acc}m)`);
+              renderTodayTab(getLocalDateKey());
+              resolve(riderPos);
+            },
+            err => {
+              gpsState = 'denied';
+              updateGpsPill();
+              if (!silent) {
+                const msg = err && err.code === 1
+                  ? 'Bạn chưa cấp quyền Vị trí — vào biểu tượng ổ khóa trên thanh địa chỉ để cho phép GPS.'
+                  : 'Không lấy được tín hiệu GPS. Hãy kiểm tra Vị trí trên điện thoại.';
+                showToast(msg);
+              }
+              resolve(null);
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+          );
+        });
+      }
+
+      function getOrderCoords(order) {
+        if (typeof order.lat === 'number' && typeof order.lng === 'number') {
+          return { lat: order.lat, lng: order.lng };
+        }
+        const cust = getCustomerRecord(order.phone);
+        if (cust && typeof cust.lat === 'number' && typeof cust.lng === 'number') {
+          return { lat: cust.lat, lng: cust.lng };
+        }
+        return null;
+      }
+
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = x => (x * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function formatDistance(meters) {
+        if (!Number.isFinite(meters)) return '';
+        if (meters < 1000) return `~${Math.round(meters / 10) * 10}m`;
+        return `~${(meters / 1000).toFixed(1)}km`;
+      }
+
+      function getFullAddressForMap(order) {
+        const coords = getOrderCoords(order);
+        if (coords) return `${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+        const addr = (order.address || '').trim();
+        if (!addr) return '';
+        const area = (state.settings.defaultArea || '').trim();
+        if (area && !stripVn(addr).includes(stripVn(area.split(',')[0].trim()))) {
+          return `${addr}, ${area}`;
+        }
+        return addr;
+      }
+
+      function buildMapUrl(order) {
+        const dest = getFullAddressForMap(order);
+        if (!dest) return '';
+        const params = new URLSearchParams({
+          api: '1',
+          destination: dest,
+          travelmode: 'two-wheeler'
+        });
+        if (riderPos) params.set('origin', `${riderPos.lat.toFixed(6)},${riderPos.lng.toFixed(6)}`);
+        return `https://www.google.com/maps/dir/?${params.toString()}`;
+      }
+
+      function buildMultiStopMapUrl(orders) {
+        const stops = orders.map(getFullAddressForMap).filter(Boolean).slice(0, 9);
+        if (!stops.length) return '';
+        if (stops.length === 1) {
+          const p = new URLSearchParams({ api: '1', destination: stops[0], travelmode: 'two-wheeler' });
+          if (riderPos) p.set('origin', `${riderPos.lat.toFixed(6)},${riderPos.lng.toFixed(6)}`);
+          return `https://www.google.com/maps/dir/?${p.toString()}`;
+        }
+        const destination = stops[stops.length - 1];
+        const waypoints = stops.slice(0, -1).join('|');
+        const params = new URLSearchParams({
+          api: '1',
+          destination,
+          waypoints,
+          travelmode: 'two-wheeler'
+        });
+        if (riderPos) params.set('origin', `${riderPos.lat.toFixed(6)},${riderPos.lng.toFixed(6)}`);
+        return `https://www.google.com/maps/dir/?${params.toString()}`;
+      }
+
+      async function pinOrderGps(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        const pos = await requestRiderLocation(false);
+        if (!pos) return;
+        order.lat = pos.lat;
+        order.lng = pos.lng;
+        order.updatedAt = Date.now();
+        // Also save GPS pin into Customer Book for future deliveries
+        const p = sanitizePhone(order.phone);
+        const key = p.clean || (order.phone || '').trim();
+        if (key) {
+          const existing = state.customers[key] || {
+            phone: order.phone,
+            name: order.name || '',
+            level: 'info',
+            note: 'Đã ghim vị trí cửa nhà',
+            updatedAt: Date.now()
+          };
+          state.customers[key] = Object.assign({}, existing, {
+            lat: pos.lat,
+            lng: pos.lng,
+            updatedAt: Date.now()
+          });
+        }
+        saveState();
+        showToast('📌 Đã ghim GPS cửa nhà vào đơn & Sổ khách!');
+        renderAll();
+      }
+
+      function stripVn(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase();
+      }
+
+      function parseVnAddressCluster(address) {
+        const raw = String(address || '').trim();
+        if (!raw) return { clusterKey: 'zz_no_addr', clusterLabel: 'Chưa có địa chỉ', streetKey: 'zzz', houseNum: 999999 };
+        const norm = stripVn(raw);
+
+        // Extract Ward / Commune
+        const wardMatch = raw.match(/(?:phường|p\.|xã|x\.|thị trấn|tt\.)\s*([^,;-]+)/i);
+        const ward = wardMatch ? wardMatch[0].replace(/\s+/g, ' ').trim() : '';
+
+        // Extract Street / Apartment / Alley
+        const streetMatch = raw.match(/(?:đường|đ\.|phố|chung cư|cc|tòa|block|kđt|khu đô thị|ấp|thôn|tổ)\s*([^,;-]+)/i);
+        const street = streetMatch ? streetMatch[0].replace(/\s+/g, ' ').trim() : '';
+
+        // Fallback: use second comma segment or cleaned main segment
+        const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+        let label = '';
+        if (ward && street) label = `${ward} • ${street}`;
+        else if (ward) label = ward;
+        else if (street) label = street;
+        else if (parts.length >= 2) label = parts[parts.length - 1];
+        else label = parts[0].replace(/^\d+[a-z]?(\/\d+[a-z]?)*\s*/i, '').trim() || 'Khu vực chung';
+
+        const numMatch = norm.match(/\b(\d{1,5})\b/);
+        const houseNum = numMatch ? parseInt(numMatch[1], 10) : 999999;
+
+        return {
+          clusterKey: stripVn(label).replace(/[^a-z0-9]+/g, '_'),
+          clusterLabel: label.slice(0, 42),
+          streetKey: stripVn(street || raw).replace(/^\d+\s*/, ''),
+          houseNum
+        };
+      }
+
+      function orderNearestNeighbor(ordersWithCoords, startPos) {
+        const remaining = ordersWithCoords.slice();
+        const ordered = [];
+        let cur = startPos;
+        while (remaining.length) {
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < remaining.length; i++) {
+            const c = getOrderCoords(remaining[i]);
+            const d = haversineMeters(cur.lat, cur.lng, c.lat, c.lng);
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          }
+          const picked = remaining.splice(bestIdx, 1)[0];
+          ordered.push(picked);
+          cur = getOrderCoords(picked);
+        }
+        return ordered;
+      }
+
+      function moveOrderManual(orderId, dir) {
+        const idx = state.orders.findIndex(o => o.id === orderId);
+        if (idx === -1) return;
+        const target = state.orders[idx];
+        const baseSeq = typeof target.routeSeq === 'number' ? target.routeSeq : 0;
+        target.routeSeq = baseSeq + dir;
+        saveState();
+        renderTodayTab(getLocalDateKey());
       }
 
       function checkOrderFormCustomerWarning() {
@@ -1627,6 +2310,7 @@
       function renderOrderCard(order, options = {}) {
         const cust = getCustomerRecord(order.phone);
         const p = sanitizePhone(order.phone);
+        const coords = getOrderCoords(order);
         let cardClass = 'order-card';
         if (order.status === 'pending_ck') cardClass += ' urgent';
         else if (order.status === 'rescheduled' && isRescheduleDueSoon(order)) cardClass += ' due-soon';
@@ -1658,6 +2342,13 @@
           badges.push(`<span class="badge badge-red">🚫 Hoàn: ${escHtml(order.refuseReason || 'Không đặt')}</span>`);
         }
 
+        if (coords && riderPos) {
+          const dist = haversineMeters(riderPos.lat, riderPos.lng, coords.lat, coords.lng);
+          badges.push(`<span class="badge badge-blue">📍 ${formatDistance(dist)}</span>`);
+        } else if (coords) {
+          badges.push(`<span class="badge badge-green">📌 Đã ghim GPS</span>`);
+        }
+
         const codClass = order.status === 'pending_ck' ? 'unpaid' : ((order.status === 'paid_cash' || order.status === 'paid_ck') ? 'paid' : '');
 
         const warnHtml = (cust && (cust.level === 'danger' || cust.level === 'warn'))
@@ -1668,6 +2359,17 @@
           ? `<a class="btn btn-sm btn-soft-green" href="tel:${escHtml(p.clean)}" target="_top">📞 Gọi</a>`
           : `<button class="btn btn-sm btn-soft-amber" data-action="edit" data-id="${order.id}" type="button">✏️ Nhập SĐT</button>`;
 
+        const mapUrl = buildMapUrl(order);
+        const mapLinkHtml = mapUrl
+          ? `<a class="btn btn-sm btn-soft-blue" href="${escHtml(mapUrl)}" target="_blank" rel="noopener">🗺️ Mở Map</a>`
+          : `<button class="btn btn-sm" data-action="edit" data-id="${order.id}" type="button">📍 Thêm ĐC</button>`;
+
+        const pinGpsBtnHtml = `<button class="btn btn-sm" data-action="pin_gps" data-id="${order.id}" type="button" title="Ghim vị trí GPS hiện tại cho khách này">📌 Ghim GPS</button>`;
+
+        const moveHtml = options.showMove
+          ? `<span class="move-btns"><button class="btn-move" data-action="move_up" data-id="${order.id}" type="button" title="Đưa lên">↑</button><button class="btn-move" data-action="move_down" data-id="${order.id}" type="button" title="Đưa xuống">↓</button></span>`
+          : '';
+
         let actionsHtml = '';
         if (order.status === 'pending_ck') {
           actionsHtml = `
@@ -1675,6 +2377,10 @@
               <button class="btn btn-blue" data-action="qr" data-id="${order.id}" type="button">📲 Nhắn & QR</button>
               <button class="btn btn-green" data-action="pay" data-id="${order.id}" type="button">✅ Đã thu</button>
               ${callLinkHtml}
+              ${mapLinkHtml}
+            </div>
+            <div class="card-actions" style="margin-top:6px;">
+              ${pinGpsBtnHtml}
               <button class="btn btn-sm" data-action="edit" data-id="${order.id}" type="button">✏️ Sửa đơn</button>
             </div>
           `;
@@ -1688,13 +2394,16 @@
             </div>
             <div class="card-actions" style="margin-top:6px;">
               ${callLinkHtml}
-              <button class="btn btn-sm" data-action="qr" data-id="${order.id}" type="button">📲 Nhắn & QR</button>
+              ${mapLinkHtml}
+              ${pinGpsBtnHtml}
+              <button class="btn btn-sm" data-action="qr" data-id="${order.id}" type="button">📲 QR</button>
             </div>
           `;
         } else {
           actionsHtml = `
             <div class="card-actions">
               ${callLinkHtml}
+              ${mapLinkHtml}
               <button class="btn btn-sm" data-action="edit" data-id="${order.id}" type="button">✏️ Sửa / Đổi TT</button>
             </div>
           `;
@@ -1703,7 +2412,7 @@
         return `
           <article class="${cardClass}">
             <div class="order-top">
-              <div class="order-code">${escHtml(order.code || 'Không mã')}</div>
+              <div class="order-code">${escHtml(order.code || 'Không mã')}${moveHtml}</div>
               <div class="order-cod ${codClass}">${formatMoney(order.cod)}</div>
             </div>
             <div class="order-name">${escHtml(order.name || 'Khách hàng')}${order.phone ? ` • ${escHtml(order.phone)}` : ''}</div>
@@ -1718,6 +2427,8 @@
       }
 
       function renderTodayTab(today) {
+        updateGpsPill();
+
         // Unpaid CK orders ALWAYS carry over across midnight
         const unpaidOrders = state.orders
           .filter(o => o.status === 'pending_ck')
@@ -1781,27 +2492,110 @@
           return true;
         });
 
-        // Sort: unpaid CK pinned at top, then due-soon rescheduled, then delivering, then rest
-        const rank = o => {
-          if (o.status === 'pending_ck') return 0;
-          if (o.status === 'rescheduled') return 1;
-          if (o.status === 'delivering') return 2;
-          if (o.status === 'paid_cash' || o.status === 'paid_ck') return 3;
-          return 4;
-        };
-        list.sort((a, b) => {
-          const ra = rank(a), rb = rank(b);
-          if (ra !== rb) return ra - rb;
-          if (ra === 1) return getRescheduleTimestamp(a) - getRescheduleTimestamp(b);
-          return b.createdAt - a.createdAt;
-        });
-
         const container = document.getElementById('todayOrdersList');
         if (list.length === 0) {
-          container.innerHTML = `<div class="empty-state">Chưa có đơn nào phù hợp.<br>Bấm <strong>＋ Thêm đơn</strong> để chụp vận đơn hoặc nhập nhanh.</div>`;
-        } else {
-          container.innerHTML = list.map(o => renderOrderCard(o)).join('');
+          container.innerHTML = `<div class="empty-state">Chưa có đơn nào phù hợp.<br>Bấm <strong>📷 Quét</strong> hoặc <strong>＋ Thêm đơn</strong> để bắt đầu.</div>`;
+          return;
         }
+
+        if (currentSort === 'area') {
+          const pendingCk = list.filter(o => o.status === 'pending_ck');
+          const activeRoute = list.filter(o => o.status === 'delivering' || o.status === 'rescheduled');
+          const finished = list.filter(o => o.status === 'paid_cash' || o.status === 'paid_ck' || o.status === 'refused');
+
+          let html = '';
+          if (pendingCk.length) {
+            html += `<div class="cluster-header"><span>💸 Chờ chuyển khoản (${pendingCk.length})</span></div>`;
+            html += pendingCk.map(o => renderOrderCard(o)).join('');
+          }
+
+          if (activeRoute.length) {
+            // Split GPS-pinned orders vs text-address orders
+            const withGps = activeRoute.filter(o => getOrderCoords(o));
+            const textOnly = activeRoute.filter(o => !getOrderCoords(o));
+
+            if (withGps.length) {
+              let gpsOrdered = withGps;
+              if (riderPos) {
+                gpsOrdered = orderNearestNeighbor(withGps, riderPos);
+              }
+              gpsOrdered.sort((a, b) => (a.routeSeq || 0) - (b.routeSeq || 0));
+              const multiUrl = buildMultiStopMapUrl(gpsOrdered);
+              html += `
+                <div class="cluster-header">
+                  <span>📍 Gần bạn nhất — có GPS (${gpsOrdered.length} đơn)</span>
+                  ${multiUrl ? `<a class="cluster-map-btn" href="${escHtml(multiUrl)}" target="_blank" rel="noopener">🗺️ Chạy tuyến</a>` : ''}
+                </div>
+              `;
+              html += gpsOrdered.map(o => renderOrderCard(o, { showMove: true })).join('');
+            }
+
+            if (textOnly.length) {
+              const groups = new Map();
+              textOnly.forEach(o => {
+                const info = parseVnAddressCluster(o.address);
+                if (!groups.has(info.clusterKey)) {
+                  groups.set(info.clusterKey, { label: info.clusterLabel, items: [] });
+                }
+                groups.get(info.clusterKey).items.push({ order: o, info });
+              });
+
+              const sortedGroups = Array.from(groups.entries()).sort((a, b) => {
+                if (a[0] === 'zz_no_addr') return 1;
+                if (b[0] === 'zz_no_addr') return -1;
+                return b[1].items.length - a[1].items.length || a[1].label.localeCompare(b[1].label, 'vi');
+              });
+
+              sortedGroups.forEach(([key, grp]) => {
+                grp.items.sort((a, b) => {
+                  const seqDiff = (a.order.routeSeq || 0) - (b.order.routeSeq || 0);
+                  if (seqDiff !== 0) return seqDiff;
+                  const sDiff = a.info.streetKey.localeCompare(b.info.streetKey);
+                  if (sDiff !== 0) return sDiff;
+                  return a.info.houseNum - b.info.houseNum;
+                });
+                const grpOrders = grp.items.map(x => x.order);
+                const multiUrl = key !== 'zz_no_addr' ? buildMultiStopMapUrl(grpOrders) : '';
+                html += `
+                  <div class="cluster-header">
+                    <span>🏘️ ${escHtml(grp.label)} (${grpOrders.length} đơn)</span>
+                    ${multiUrl ? `<a class="cluster-map-btn" href="${escHtml(multiUrl)}" target="_blank" rel="noopener">🗺️ Chạy tuyến</a>` : ''}
+                  </div>
+                `;
+                html += grpOrders.map(o => renderOrderCard(o, { showMove: true })).join('');
+              });
+            }
+          }
+
+          if (finished.length) {
+            html += `<div class="cluster-header" style="background:#f1f5f9;color:#475569;"><span>✅ Đã xong / Hoàn (${finished.length})</span></div>`;
+            html += finished.map(o => renderOrderCard(o)).join('');
+          }
+
+          container.innerHTML = html;
+          return;
+        }
+
+        if (currentSort === 'newest') {
+          list.sort((a, b) => b.createdAt - a.createdAt);
+        } else {
+          // Default sort: unpaid CK pinned at top, then due-soon rescheduled, then delivering, then rest
+          const rank = o => {
+            if (o.status === 'pending_ck') return 0;
+            if (o.status === 'rescheduled') return 1;
+            if (o.status === 'delivering') return 2;
+            if (o.status === 'paid_cash' || o.status === 'paid_ck') return 3;
+            return 4;
+          };
+          list.sort((a, b) => {
+            const ra = rank(a), rb = rank(b);
+            if (ra !== rb) return ra - rb;
+            if (ra === 1) return getRescheduleTimestamp(a) - getRescheduleTimestamp(b);
+            return b.createdAt - a.createdAt;
+          });
+        }
+
+        container.innerHTML = list.map(o => renderOrderCard(o)).join('');
       }
 
       function renderPendingTab() {
@@ -2223,6 +3017,7 @@
         document.getElementById('setAccountName').value = s.accountName || '';
         document.getElementById('setCutoff').value = s.cutoffTime || '22:00';
         document.getElementById('setShipperName').value = s.shipperName || '';
+        document.getElementById('setDefaultArea').value = s.defaultArea || '';
         openModal('modalSettings');
       }
 
@@ -2248,11 +3043,26 @@
           });
         });
 
+        // Today sort bar & GPS button
+        document.querySelectorAll('#todaySortBar .sort-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentSort = btn.dataset.sort;
+            document.querySelectorAll('#todaySortBar .sort-chip').forEach(b => b.classList.toggle('active', b === btn));
+            if (currentSort === 'area' && !riderPos && gpsState !== 'loading') {
+              requestRiderLocation(true);
+            }
+            renderTodayTab(getLocalDateKey());
+          });
+        });
+        document.getElementById('btnToggleGps').addEventListener('click', () => requestRiderLocation(false));
+
         document.getElementById('searchToday').addEventListener('input', () => renderTodayTab(getLocalDateKey()));
         document.getElementById('searchCustomers').addEventListener('input', renderCustomersTab);
 
         // Top buttons & FAB
+        document.getElementById('btnQuickScan').addEventListener('click', () => openLiveCamera(false));
         document.getElementById('btnAddOrder').addEventListener('click', () => openOrderModal());
+        document.getElementById('btnOpenLiveCam').addEventListener('click', () => openLiveCamera(true));
         document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
         document.getElementById('btnOpenRecon').addEventListener('click', openReconModal);
         document.getElementById('btnAddCustomerNote').addEventListener('click', () => {
@@ -2263,13 +3073,41 @@
           openModal('modalCustomer');
         });
 
+        // Live Camera modal controls
+        document.getElementById('btnCloseCam').addEventListener('click', stopLiveCamera);
+        document.getElementById('btnCamTorch').addEventListener('click', toggleCamTorch);
+        document.getElementById('btnCamCaptureOcr').addEventListener('click', () => {
+          const video = document.getElementById('camVideo');
+          if (!camStream || !video || video.readyState < 2) {
+            showToast('Camera chưa sẵn sàng!');
+            return;
+          }
+          playScanBeep();
+          const canvas = captureVideoToCanvas(video);
+          stopLiveCamera();
+          if (!camOpenedFromOrderModal) openOrderModal();
+          handleOcrCanvas(canvas);
+        });
+        document.getElementById('btnCamFallbackFile').addEventListener('click', () => {
+          const fromOrder = camOpenedFromOrderModal;
+          stopLiveCamera();
+          if (!fromOrder) openOrderModal();
+          document.getElementById('ocrFileInput').click();
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && camStream) stopLiveCamera();
+        });
+
         // Close modal buttons & backdrop click
         document.querySelectorAll('[data-close]').forEach(btn => {
           btn.addEventListener('click', () => closeModal(btn.dataset.close));
         });
         document.querySelectorAll('.modal-backdrop').forEach(bg => {
           bg.addEventListener('click', e => {
-            if (e.target === bg) bg.classList.remove('open');
+            if (e.target === bg) {
+              if (bg.id === 'modalCamera') stopLiveCamera();
+              else bg.classList.remove('open');
+            }
           });
         });
 
@@ -2284,6 +3122,9 @@
             else if (action === 'reschedule') openRescheduleModal(id);
             else if (action === 'refuse') openRefuseModal(id);
             else if (action === 'edit') openOrderModal(id);
+            else if (action === 'pin_gps') pinOrderGps(id);
+            else if (action === 'move_up') moveOrderManual(id, -1);
+            else if (action === 'move_down') moveOrderManual(id, 1);
             else if (action === 'drop_ck') {
               const o = state.orders.find(x => x.id === id);
               if (o) {
@@ -2457,12 +3298,12 @@
           const note = document.getElementById('custNote').value.trim();
           if (!key) { showToast('Vui lòng nhập số điện thoại khách!'); return; }
           if (!note) { showToast('Vui lòng nhập nội dung ghi chú!'); return; }
-          state.customers[key] = {
+          state.customers[key] = Object.assign({}, state.customers[key] || {}, {
             name: document.getElementById('custName').value.trim(),
             level: document.getElementById('custLevel').value,
             note,
             updatedAt: Date.now()
-          };
+          });
           saveState();
           closeModal('modalCustomer');
           showToast('Đã lưu vào Sổ khách!');
@@ -2489,7 +3330,8 @@
             accountNo: document.getElementById('setAccountNo').value.replace(/\s+/g, ''),
             accountName: document.getElementById('setAccountName').value.trim().toUpperCase(),
             cutoffTime: document.getElementById('setCutoff').value || '22:00',
-            shipperName: document.getElementById('setShipperName').value.trim()
+            shipperName: document.getElementById('setShipperName').value.trim(),
+            defaultArea: document.getElementById('setDefaultArea').value.trim()
           };
           saveState();
           closeModal('modalSettings');
@@ -2541,6 +3383,8 @@
       initRescheduleHourGrid();
       bindEvents();
       renderAll();
+      // Proactively request GPS permission for nearby sorting & 1-tap navigation
+      requestRiderLocation(true);
       // Refresh cutoff countdown badges every minute
       setInterval(() => {
         if (currentTab === 'today' || currentTab === 'pending') renderAll();
